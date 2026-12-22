@@ -21,6 +21,14 @@
   --renk-vurgu-hover: #a33232;  /* bordo düğmenin üzerine gelince */
   --renk-saha-yazi:   #f3ead9;  /* çini alanının üstündeki yazı ve motifler */
 
+  /* Kelime bulutundaki çini mavisi yazı; koyu temada zeminle birlikte açılır */
+  --renk-bulut: #163a5f;
+
+  /* Motif haritasının üç grubu. Çini zemin üstünde okunsun diye bordo ve hardalın açık tonları */
+  --doku-sayi:  #e3b549;
+  --doku-saray: #dd6660;
+  --doku-peri:  #f3ead9;
+
   /* Boşluk ölçeği — hepsi 8px'in katları */
   --bosluk-1: 8px;
   --bosluk-2: 16px;
@@ -76,6 +84,7 @@ html[data-tema="koyu"] {
   /* Koyu temada vurgu rengi açık; üzerine gelen yazı da koyu olmalı */
   --renk-vurgu-yazi:  #16120d;
   --renk-vurgu-hover: #efb3af;
+  --renk-bulut: #a9c4e0;
 }
 
 /* ===========================================================================
@@ -223,6 +232,14 @@ a {
   max-width: 34ch;
   margin-bottom: var(--bosluk-4);
 }
+
+.acilis-sozluk {
+  font-size: var(--tip-orta);
+  line-height: 1.6;
+  max-width: 44ch;
+  margin-bottom: var(--bosluk-4);
+}
+.acilis-doku { font-size: var(--tip-orta); margin-top: var(--bosluk-3); }
 
 /* Sayfanın tek eylem düğmesi */
 .eylem {
@@ -642,18 +659,22 @@ a {
 .bulut {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--bosluk-2);
+  justify-content: center;
+  align-items: center;
+  gap: 0 var(--bosluk-3);
   list-style: none;
-  margin: 0 0 var(--bosluk-3);
-  padding: 0;
+  margin: 0 0 var(--bosluk-2);
+  padding: var(--bosluk-4) var(--bosluk-3);
+  background: var(--renk-zemin);
+  color: var(--renk-bulut);
 }
 /* --oran 0 ile 1 arasında; JS kelimenin sıklığından hesaplar */
 .bulut li {
-  font-size: calc(var(--tip-orta) + (var(--tip-baslik) - var(--tip-orta)) * var(--oran));
-  line-height: 1.25;
+  font-size: calc(var(--tip-orta) + (var(--tip-dev) * 1.25 - var(--tip-orta)) * var(--oran));
+  line-height: 1.15;
 }
-.ayirt-eden { font-size: var(--tip-orta); line-height: 1.5; color: var(--renk-soluk); }
+.ayirt { color: var(--renk-vurgu); }
+.ayirt-eden { font-size: var(--tip-orta); line-height: 1.5; margin-bottom: var(--bosluk-3); }
 .benzer {
   display: block;
   width: 100%;
@@ -696,6 +717,21 @@ a {
 .doku-tablo th { font-weight: 400; }
 .doku-tablo thead td { width: 24%; }
 .doku-tablo thead th { padding-bottom: var(--bosluk-1); }
+.doku-gruplar th { font-size: var(--tip-orta); color: var(--renk-saha-yazi); }
+/* Grup adının önündeki küçük baklava, sütunlardaki rengin ne anlattığını gösterir */
+.doku-gruplar th::before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  background: var(--grup);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.g-sayi  { --grup: var(--doku-sayi); }
+.g-saray { --grup: var(--doku-saray); }
+.g-peri  { --grup: var(--doku-peri); }
+.doku-tablo tbody td { color: var(--grup); }
 .doku-tablo tbody th { text-align: left; }
 .doku-tablo tbody button {
   padding: 6px 6px 6px 0;
@@ -708,10 +744,11 @@ a {
   cursor: pointer;
 }
 .doku-tablo tbody button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.doku-tablo tbody tr:hover { background: var(--renk-saha-ust); }
-.doku-tablo tbody td { height: 64px; padding: 2px 0; text-align: center; vertical-align: middle; }
+.doku-tablo tbody td { height: 70px; padding: 2px 0; text-align: center; vertical-align: middle; }
+/* Kilim şeridindeki iç içe baklava: dış çerçeve, zemin rengi aralık, dolu göbek */
 .baklava {
-  --en: 40px;
+  --en: 46px;
+  position: relative;
   display: block;
   width: calc(var(--en) * var(--boy));
   height: calc(var(--en) * var(--boy));
@@ -719,8 +756,16 @@ a {
   background: currentColor;
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
+.baklava::before, .baklava::after {
+  content: "";
+  position: absolute;
+  clip-path: inherit;
+}
+.baklava::before { inset: 13%; background: var(--renk-saha); }
+.baklava::after  { inset: 25%; background: currentColor; }
+.baklava.bos::before, .baklava.bos::after { content: none; }
 .baklava.bos { width: 6px; height: 6px; opacity: 0.35; }
-.baklava-sayi { display: block; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.baklava-sayi { display: block; color: var(--renk-saha-yazi); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
 /* ===========================================================================
    8. DERLEME NOTU — ortada duran bir mektup
@@ -847,10 +892,13 @@ a {
   }
   /* Motif adları dikey yazılır ki sekiz sütun yan yana sığsın */
   .doku-tablo thead td { width: 31%; }
+  .doku-gruplar th { font-size: var(--tip-kucuk); }
+  .doku-gruplar th::before { display: block; margin: 0 auto 4px; }
   .doku-tablo thead th span { writing-mode: vertical-rl; transform: rotate(180deg); }
   .doku-tablo tbody button { font-size: var(--tip-kucuk); }
   .doku-tablo tbody td { height: 48px; }
-  .baklava { --en: 26px; }
+  .baklava { --en: 28px; }
+  .bulut { padding: var(--bosluk-3) var(--bosluk-2); gap: 0 var(--bosluk-2); }
 }
 
 @media (max-width: 420px) {

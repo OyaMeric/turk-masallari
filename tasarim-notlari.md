@@ -233,9 +233,14 @@ kullanıldı.
 | Ekleme | Neden gerekli | Tasarıma nasıl uyuyor |
 | --- | --- | --- |
 | Masal Sözlüğü | "Tuturuk", "pisik", "terek" gibi kelimeler okuru durduruyor. Okur sayfadan çıkmadan anlamı görüyor. | Kelimenin altında yalnızca noktalı çizgi var, metin sakin kalıyor. Her kelime masalda ilk geçtiği yerde işaretlenir. Kart, motif alanlarıyla aynı çini mavisi. |
-| Kelime bulutu ve ayıran kelimeler | Masal bitince neyin etrafında döndüğünü bir bakışta gösteriyor. | Resim değil, sayfanın kendi yazı tipiyle dizilmiş metin. Üç okuma modunda da çalışıyor. |
+| Kelime bulutu ve ayıran kelimeler | Masal bitince neyin etrafında döndüğünü bir bakışta gösteriyor. | Resim değil, sayfanın kendi yazı tipiyle dizilmiş metin. Bordo kelimeler masalı ötekilerden ayıranlar, kalanlar çini mavisi. Üç okuma modunda da çalışıyor. |
 | Benzer masal | Okura sıradaki masal için bir sebep veriyor. | Önceki/sonraki masal düğmeleriyle aynı biçimde. |
-| Masalların dokusu | On masalın ortak motiflerini yan yana gösteriyor. | Çubuk grafik yerine kilimdeki baklava kullanıldı; büyüklük sıklığı gösteriyor. |
+| Masalların dokusu | On masalın ortak motiflerini yan yana gösteriyor. | Çubuk grafik yerine kilim şeridindeki iç içe baklava kullanıldı; büyüklük sıklığı, renk motifin türünü gösteriyor. |
+| Açılıştaki örnek kelimeler | Sözlüğün varlığı masala girmeden anlaşılıyor, hemen denenebiliyor. | Masal metnindeki noktalı çizginin aynısı. |
 
-Harita tek renk: anlamı renk değil büyüklük ve sayı taşıyor, böylece renkleri ayırt edemeyen okur da
-okuyabiliyor.
+Haritada üç renk var: hardal sayılar, bordonun açık tonu saray, krem olağanüstü varlıklar. Grup adları ve
+sayılar da yazdığı için renkleri ayırt edemeyen okur da haritayı okuyabiliyor.
+
+Kelime bulutu, altı yazı boyutu kuralının tek istisnası: orada büyüklük süs değil, verinin kendisi.
+
+Yer imi çubuğu artık masal metniyle birlikte bitiyor; önceden masal sonuna taşıp başlığı kapatıyordu.

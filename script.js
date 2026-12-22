@@ -1301,6 +1301,12 @@ function sozluguBagla() {
     if (!kartta && !olay.target.closest(".sozluk-kelime")) anlamKartiniKapat(false);
   });
   window.addEventListener("resize", kartiYerlestir);
+
+  // Açılıştaki örnek kelimeler
+  document.querySelectorAll(".sozluk-kelime[data-kelime]").forEach(dugme => {
+    const madde = ANALIZ.sozluk.find(m => m.kelime === dugme.dataset.kelime);
+    dugme.addEventListener("click", () => anlamKartiniAc(madde, dugme));
+  });
 }
 
 /* ===========================================================================
@@ -1316,6 +1322,7 @@ function masalSonunuCiz(masal) {
   const enAz = veri.bulut[veri.bulut.length - 1][1];
   veri.bulut.slice().sort((a, b) => a[0].localeCompare(b[0], "tr")).forEach(([kelime, sayi]) => {
     const satir = yeni("li", kelime);
+    if (veri.anahtarKelimeler.includes(kelime)) satir.className = "ayirt";
     const oran = enCok === enAz ? 0 : (Math.sqrt(sayi) - Math.sqrt(enAz)) / (Math.sqrt(enCok) - Math.sqrt(enAz));
     satir.style.setProperty("--oran", oran.toFixed(3));
     satir.title = sayi + " kez geçiyor";
@@ -1325,8 +1332,12 @@ function masalSonunuCiz(masal) {
     bulut.appendChild(satir);
   });
 
-  bul("#ayirt-eden").textContent =
-    "Bu masalı ötekilerden ayıran kelimeler: " + veri.anahtarKelimeler.join(", ") + ".";
+  // Buluttaki renkli kelimelerin ne anlattığını, aynı renkle yazılmış bu liste açıklar
+  const ayirtEden = bul("#ayirt-eden");
+  ayirtEden.textContent = "Büyük kelimeler daha sık geçiyor. Bu masalı ötekilerden ayıranlar: ";
+  const liste = yeni("span", veri.anahtarKelimeler.join(", "));
+  liste.className = "ayirt";
+  ayirtEden.appendChild(liste);
   bul("#benzer-ad").textContent = MASALLAR.find(m => m.id === veri.benzer.id).baslik;
 }
 
@@ -1340,16 +1351,36 @@ function masalSonunuBagla() {
 /* ===========================================================================
    20. MOTİF HARİTASI — her satır bir masal, her sütun bir motif
    =========================================================================== */
+const MOTIF_GRUPLARI = [
+  { ad: "Sayılar",    sinif: "g-sayi",  motifler: ["üç", "yedi", "kırk"] },
+  { ad: "Saray",      sinif: "g-saray", motifler: ["padişah", "şehzade", "altın"] },
+  { ad: "Olağanüstü", sinif: "g-peri",  motifler: ["dev", "peri"] }
+];
+
 function dokuyuCiz() {
   const tablo = bul("#doku-tablo");
+  const motifler = MOTIF_GRUPLARI.flatMap(g => g.motifler.map(ad => ({ ad, sinif: g.sinif })));
   const enYuksek = Math.max(...MASALLAR.flatMap(m => Object.values(ANALIZ.masallar[m.id].motifler)));
 
-  const baslik = tablo.createTHead().insertRow();
+  const bas = tablo.createTHead();
+  const grupSatiri = bas.insertRow();
+  grupSatiri.className = "doku-gruplar";
+  grupSatiri.appendChild(yeni("td"));
+  MOTIF_GRUPLARI.forEach(grup => {
+    const hucre = yeni("th", grup.ad);
+    hucre.scope = "colgroup";
+    hucre.colSpan = grup.motifler.length;
+    hucre.className = grup.sinif;
+    grupSatiri.appendChild(hucre);
+  });
+
+  const baslik = bas.insertRow();
+  baslik.className = "doku-motifler";
   baslik.appendChild(yeni("td"));
-  ANALIZ.motifler.forEach(motif => {
+  motifler.forEach(motif => {
     const hucre = yeni("th");
     hucre.scope = "col";
-    hucre.appendChild(yeni("span", motif));
+    hucre.appendChild(yeni("span", motif.ad));
     baslik.appendChild(hucre);
   });
 
@@ -1367,9 +1398,10 @@ function dokuyuCiz() {
     ad.appendChild(dugme);
     satir.appendChild(ad);
 
-    ANALIZ.motifler.forEach(motif => {
-      const oran = veri.motifler[motif];
+    motifler.forEach(motif => {
+      const oran = veri.motifler[motif.ad];
       const hucre = satir.insertCell();
+      hucre.className = motif.sinif;
       // Baklavanın ALANI oranla büyüsün diye kenarı karekökle hesaplanır
       const baklava = yeni("span");
       baklava.className = oran > 0 ? "baklava" : "baklava bos";

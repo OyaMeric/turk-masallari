@@ -246,7 +246,14 @@
       On Türk halk masalı, kaynaklarıyla birlikte, okumak için tek sayfada.
       Yazı boyutunu, satır aralığını ve okuma modunu kendine göre ayarla.
     </p>
+    <p class="acilis-sozluk beliren">
+      <button type="button" class="sozluk-kelime" data-kelime="pisik" aria-haspopup="dialog">Pisik</button>,
+      <button type="button" class="sozluk-kelime" data-kelime="terek" aria-haspopup="dialog">terek</button>,
+      <button type="button" class="sozluk-kelime" data-kelime="tuturuk" aria-haspopup="dialog">tuturuk</button>…
+      Altı noktalı eski kelimelere tıkla, anlamı TDK sözlüğünden gelsin.
+    </p>
     <a class="eylem beliren" href="#okuma" id="ilk-masal-dugme">İlk masalı aç</a>
+    <a class="acilis-doku beliren" href="#doku">Masalların ortak motiflerine bak</a>
   </div>
 
   <div class="acilis-saha">
@@ -349,6 +356,8 @@
         <h2 id="masal-baslik" tabindex="-1">—</h2>
         <p class="masal-etiket-sira" id="masal-etiketler"></p>
       </div>
+      <!-- Yer imi çubuğu bu kutunun içinde yapışık kalır, metin bitince onunla birlikte kayar -->
+      <div class="masal-govde">
       <div class="yer-cubugu" id="yer-cubugu" role="group" aria-label="Okuma yer imi">
         <div class="yer-dugmeleri">
           <button type="button" class="ayar-dugme" id="yer-kaydet">Yerimi kaydet</button>
@@ -357,6 +366,7 @@
         <span class="yer-durumu" id="yer-durumu" role="status" aria-live="polite">Bu masalda kayıtlı yer yok.</span>
       </div>
       <div class="masal-metin" id="masal-metin"></div>
+      </div>
 
       <!-- Masal sonu: Colab analizinden gelen kelimeler ve benzer masal -->
       <section class="masal-sonu" aria-labelledby="masal-sonu-baslik">
@@ -388,6 +398,7 @@
     <p>
       On masal, sekiz ortak motif. Baklava büyüdükçe motif o masalda daha sık geçiyor.
       Sayılar her 1.000 kelimede kaç kez geçtiğini gösterir; uzun masallar bu yüzden öne geçmez.
+      Renk, motifin türünü gösterir.
     </p>
     <p>
       Padişah on masalın yedisinde var. Dev en çok Mitişik Kız'da karşımıza çıkıyor.
