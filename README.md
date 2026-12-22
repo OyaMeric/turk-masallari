@@ -104,14 +104,14 @@ etiketler: dev, kızlar, akıl
 Masal metni burada...
 ```
 
-`derle.py` betiği bu dosyaları okur ve `script.js` başındaki `MASALLAR` dizisini üretir.
+`derle.py` betiği (yerelde çalışır, repoda yer almaz) bu dosyaları okur ve `script.js` başındaki `MASALLAR` dizisini üretir.
 Metin JSON olarak kaçışlanır; hiçbir kelimesi değişmez. Paragraflar boş satırla ayrılır,
 paragraf içindeki satır sonları da korunur (masallardaki karşılıklı konuşmalar alt alta
 yazılmış). Her masalın altında sayfada kaynak künyesi görünür.
 
 ```bash
 python derle.py --iskelet   # eksik masal dosyalarını boş şablon olarak oluşturur
-python derle.py             # dosyaları okur, index.html'i günceller, rapor yazdırır
+python derle.py             # dosyaları okur, script.js'i günceller, rapor yazdırır
 ```
 
 Betik Python 3.8+ ile çalışır, hiçbir paket kurulumu gerektirmez. Bir dosya boşsa ya da
@@ -150,8 +150,8 @@ Kaynakların tam listesi ve lisans bilgileri: [`kaynaklar.md`](kaynaklar.md)
 Sayfanın kodu ve tasarımı yapay zekâ yardımıyla yazıldı; masal metinleri yazılmadı.
 Ayrıntılı döküm: [`yz-kullanimi.md`](yz-kullanimi.md)
 
-Sayfadaki bütün görseller (kilim şeridi, açılış halısı, on masal motifi, üç elma) elle
-çizilmiş satır içi SVG'dir. Görsel üreten bir yapay zekâ aracı kullanılmadı. Her görselin
+Sayfadaki bütün görseller (kilim şeridi, açılış halısı, on masal motifi, üç elma) yapay
+zekâ yardımıyla, kod olarak yazılmış satır içi SVG'dir. Görsel üreten bir yapay zekâ aracı kullanılmadı. Her görselin
 tasarım yönergesi `gorsel-promptlari/` klasöründe.
 
 ---

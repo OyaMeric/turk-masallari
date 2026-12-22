@@ -135,7 +135,7 @@ okunabilirlik aralığının içinde (1.7 ve 60–75 karakter).
 
 ---
 
-## 5. Motifler — hepsi elle çizildi
+## 5. Motifler — hepsi SVG koduyla yazıldı
 
 Harici görsel yok. Sayfadaki her görsel **satır içi SVG** ya da CSS ile üretildi:
 
