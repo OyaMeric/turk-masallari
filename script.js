@@ -648,6 +648,18 @@ function sembol(kimlik, kutu, sinif) {
   return svg;
 }
 
+/* Masalın motifinin <symbol> kimliği, #liste-motif'teki sıradan okunur */
+function motifKimligi(indeks) {
+  return bul("#liste-motif").children[indeks].getAttribute("href");
+}
+
+/* Motifin halıdaki zemin rengi: bordo, mavi, hardal sırayla döner */
+const HALI_RENKLERI = ["z-bordo", "z-mavi", "z-hardal"];
+
+function motifRengi(indeks) {
+  return HALI_RENKLERI[indeks % HALI_RENKLERI.length];
+}
+
 /* Listedeki tek satır: elma, başlık ve etiketler, okuma süresi */
 function satirCiz(masal, indeks) {
   const satir = yeni("li");
@@ -661,8 +673,7 @@ function satirCiz(masal, indeks) {
   if (acik) dugme.setAttribute("aria-current", "true");
 
   // Dar ekranda büyük motif alanı yerine her satır kendi motifini taşır
-  const motif = bul("#liste-motif").children[indeks].getAttribute("href");
-  dugme.appendChild(sembol(motif, "0 0 120 120", "satir-motif"));
+  dugme.appendChild(sembol(motifKimligi(indeks), "0 0 120 120", "satir-motif"));
 
   // Elma: içi dolu olan okundu, boş olan henüz okunmadı
   dugme.appendChild(sembol("#elma-yol", "0 0 24 28", "okundu-isaret" + (okundu ? " dolu" : "")));
@@ -1213,6 +1224,28 @@ function yonuGuncelle() {
   });
 }
 
+/* Açılış halısı: her masal için motifli bir düğme. Üzerine gelince adı alttaki şeritte yazar. */
+function haliyiCiz() {
+  const hali = bul("#acilis-hali");
+  const ad = bul("#hali-ad");
+  const ilkYazi = ad.textContent;
+
+  MASALLAR.forEach((masal, indeks) => {
+    const dugme = yeni("button");
+    dugme.type = "button";
+    dugme.className = "hali-goz " + motifRengi(indeks);
+    dugme.style.setProperty("--sira", indeks);
+    dugme.setAttribute("aria-label", masal.baslik + " masalını aç");
+    dugme.appendChild(sembol(motifKimligi(indeks), "0 0 120 120", "hali-motif"));
+    dugme.addEventListener("click", () => masalAc(indeks, true));
+    ["mouseenter", "focus"].forEach(olay =>
+      dugme.addEventListener(olay, () => { ad.textContent = masal.baslik; }));
+    ["mouseleave", "blur"].forEach(olay =>
+      dugme.addEventListener(olay, () => { ad.textContent = ilkYazi; }));
+    hali.appendChild(dugme);
+  });
+}
+
 function yonBulmayiBagla() {
   window.addEventListener("scroll", yonuGuncelle, { passive: true });
   window.addEventListener("resize", yonuGuncelle);
@@ -1448,10 +1481,20 @@ const MOTIF_GRUPLARI = [
   { ad: "Olağanüstü", sinif: "g-peri",  motifler: ["dev", "peri"] }
 ];
 
+/* İç içe baklava. Baklavanın ALANI oranla büyüsün diye kenarı karekökle hesaplanır. */
+function baklavaCiz(oran, enYuksek) {
+  const baklava = yeni("span");
+  baklava.className = oran > 0 ? "baklava" : "baklava bos";
+  baklava.style.setProperty("--boy", Math.sqrt(oran / enYuksek).toFixed(3));
+  return baklava;
+}
+
 function dokuyuCiz() {
   const tablo = bul("#doku-tablo");
   const motifler = MOTIF_GRUPLARI.flatMap(g => g.motifler.map(ad => ({ ad, sinif: g.sinif })));
   const enYuksek = Math.max(...MASALLAR.flatMap(m => Object.values(ANALIZ.masallar[m.id].motifler)));
+
+  anahtariCiz(enYuksek);
 
   const bas = tablo.createTHead();
   const grupSatiri = bas.insertRow();
@@ -1471,6 +1514,7 @@ function dokuyuCiz() {
   motifler.forEach(motif => {
     const hucre = yeni("th");
     hucre.scope = "col";
+    hucre.dataset.motif = motif.ad;
     hucre.appendChild(yeni("span", motif.ad));
     baslik.appendChild(hucre);
   });
@@ -1479,11 +1523,13 @@ function dokuyuCiz() {
   MASALLAR.forEach((masal, indeks) => {
     const veri = ANALIZ.masallar[masal.id];
     const satir = govde.insertRow();
+    satir.dataset.masal = masal.id;
 
     const ad = yeni("th");
     ad.scope = "row";
     const dugme = yeni("button", veri.kisaAd);
     dugme.type = "button";
+    dugme.prepend(sembol(motifKimligi(indeks), "0 0 120 120", "doku-motif " + motifRengi(indeks)));
     dugme.setAttribute("aria-label", masal.baslik + " masalını aç");
     dugme.addEventListener("click", () => masalAc(indeks, true));
     ad.appendChild(dugme);
@@ -1493,14 +1539,48 @@ function dokuyuCiz() {
       const oran = veri.motifler[motif.ad];
       const hucre = satir.insertCell();
       hucre.className = motif.sinif;
-      // Baklavanın ALANI oranla büyüsün diye kenarı karekökle hesaplanır
-      const baklava = yeni("span");
-      baklava.className = oran > 0 ? "baklava" : "baklava bos";
-      baklava.style.setProperty("--boy", Math.sqrt(oran / enYuksek).toFixed(3));
-      hucre.appendChild(baklava);
+      hucre.dataset.motif = motif.ad;
+      const kap = yeni("span");
+      kap.className = "baklava-kap";
+      kap.appendChild(baklavaCiz(oran, enYuksek));
+      hucre.appendChild(kap);
       const sayi = yeni("span", oran === 0 ? "0" : oran < 1 ? "<1" : String(Math.round(oran)));
       sayi.className = oran === 0 ? "gizli-metin" : "baklava-sayi";
       hucre.appendChild(sayi);
+    });
+  });
+}
+
+/* Haritanın yanındaki boyut anahtarı */
+function anahtariCiz(enYuksek) {
+  [1, 10, 30].forEach(oran => {
+    const ornek = yeni("span");
+    ornek.className = "anahtar-ornek";
+    ornek.appendChild(baklavaCiz(oran, enYuksek));
+    ornek.appendChild(document.createTextNode(String(oran)));
+    bul("#doku-anahtar").appendChild(ornek);
+  });
+}
+
+/* Bir bulguya tıklanınca haritada yalnızca ilgili sütun ya da satır parlak kalır.
+   Aynı bulguya ikinci tıklama haritayı eski hâline döndürür. */
+function bulgulariBagla() {
+  const dugmeler = bul("#doku-bulgular").querySelectorAll("button");
+  dugmeler.forEach(dugme => {
+    dugme.addEventListener("click", () => {
+      const secildi = dugme.getAttribute("aria-pressed") !== "true";
+      dugmeler.forEach(d => d.setAttribute("aria-pressed", String(secildi && d === dugme)));
+      const { motif, masal } = dugme.dataset;
+      bul("#doku-tablo").querySelectorAll("tbody td, tbody th, .doku-motifler th").forEach(hucre => {
+        const sutunda = hucre.dataset.motif === motif;
+        const satirda = hucre.parentElement.dataset.masal === masal;
+        // Sütun seçiliyken masal adları, satır seçiliyken motif adları okunur kalır
+        const ad = motif ? hucre.parentElement.dataset.masal && !hucre.dataset.motif
+                         : !hucre.parentElement.dataset.masal;
+        hucre.classList.toggle("sonuk", secildi && !ad && !(motif ? sutunda : satirda));
+      });
+      // Telefonda harita düğmelerin altında kalır; seçince ekrana gelsin
+      if (secildi) bul(".kilim-harita").scrollIntoView({ block: "nearest" });
     });
   });
 }
@@ -1522,7 +1602,9 @@ function baslat() {
   sozluguBagla();
   masalSonunuBagla();
 
+  haliyiCiz();
   dokuyuCiz();
+  bulgulariBagla();
   etiketleriCiz();
   rayiCiz();
   masalAc(durum.acikIndeks, false);

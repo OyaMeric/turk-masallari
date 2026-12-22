@@ -49,7 +49,7 @@ göre çizildiği) `gorsel-promptlari/` klasöründe tutuluyor:
 | Dosya | Görsel | Sayfadaki yeri |
 | --- | --- | --- |
 | `00-cizim-dili.md` | Ortak çizim kuralları | Bütün motifler |
-| `sayfa-01-cini-yildiz.md` | Sekiz kollu çini yıldızı | Açılış sahnesi, sağ yarı |
+| `sayfa-01-cini-yildiz.md` | Açılış halısı ve sekiz köşeli yıldız | Açılış sahnesi, sağ yarı |
 | `sayfa-02-kilim-seridi.md` | Kilim şeridi | İki bölüm ayıracı |
 | `sayfa-03-uc-elma.md` | Üç elma | Üst çubuk, ilerleme göstergesi |
 | `masal-01` … `masal-10` | On masal motifi | Masallar bölümü, motif alanı |

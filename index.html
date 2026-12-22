@@ -27,21 +27,42 @@
       <path d="M0 17 L3 17 M45 17 L48 17" stroke="currentColor" stroke-width="1.6"/>
     </pattern>
 
+    <!-- Aynı desenin motif haritasındaki hardal hâli. Desen rengini kullanıldığı
+         yerden değil tanımlandığı yerden alır, bu yüzden ayrı bir tanım gerekir. -->
+    <pattern id="su-deseni" width="48" height="34" patternUnits="userSpaceOnUse">
+      <path d="M24 3 L45 17 L24 31 L3 17 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M24 10 L38 17 L24 24 L10 17 Z" fill="currentColor"/>
+      <path d="M0 17 L3 17 M45 17 L48 17" stroke="currentColor" stroke-width="1.6"/>
+    </pattern>
+
+    <!-- Saçak: motif haritasının üst ve alt ucundaki iplikler -->
+    <pattern id="sacak-deseni" width="9" height="16" patternUnits="userSpaceOnUse">
+      <path d="M4.5 0 V16" stroke="currentColor" stroke-width="2.4"/>
+    </pattern>
+
     <!-- Elma: üç elma ilerleme göstergesinde kullanılır -->
     <path id="elma-yol" d="M12 7.5 C6.8 7.5 3.6 11.2 3.6 15.8 C3.6 20.8 7.6 25.6 12 25.6
                            C16.4 25.6 20.4 20.8 20.4 15.8 C20.4 11.2 17.2 7.5 12 7.5 Z
                            M12 7.5 C12 4.6 13.4 2.4 16.2 1.8"/>
   </defs>
 
-  <!-- === Açılış sahnesinin çini yıldızı === -->
+  <!-- === Açılış halısının göbeği: iç içe iki sekiz köşeli yıldız ve üç elma === -->
   <symbol id="m-cini" viewBox="0 0 240 240">
-    <g fill="none" stroke="currentColor" stroke-width="2.4">
-      <path d="M120 10 L155 65 L215 50 L200 110 L230 120 L200 130 L215 190 L155 175
-               L120 230 L85 175 L25 190 L40 130 L10 120 L40 110 L25 50 L85 65 Z"/>
-      <circle cx="120" cy="120" r="62"/>
-      <path d="M120 58 L155 120 L120 182 L85 120 Z"/>
-      <circle cx="120" cy="120" r="16" fill="currentColor" stroke="none"/>
+    <path class="yildiz-dis" d="M120.0 8.0 L152.8 40.8 L199.2 40.8 L199.2 87.2 L232.0 120.0 L199.2 152.8 L199.2 199.2 L152.8 199.2
+               L120.0 232.0 L87.2 199.2 L40.8 199.2 L40.8 152.8 L8.0 120.0 L40.8 87.2 L40.8 40.8 L87.2 40.8 Z"/>
+    <path class="yildiz-ic" d="M120.0 32.0 L145.8 57.8 L182.2 57.8 L182.2 94.2 L208.0 120.0 L182.2 145.8 L182.2 182.2 L145.8 182.2
+               L120.0 208.0 L94.2 182.2 L57.8 182.2 L57.8 145.8 L32.0 120.0 L57.8 94.2 L57.8 57.8 L94.2 57.8 Z"/>
+    <g class="yildiz-elma">
+      <use href="#elma-yol" transform="translate(98.4 66) scale(1.8)"/>
+      <use href="#elma-yol" transform="translate(71 114) scale(1.8)"/>
+      <use href="#elma-yol" transform="translate(125.8 114) scale(1.8)"/>
     </g>
+  </symbol>
+
+  <!-- Halının köşelerindeki iç içe baklava -->
+  <symbol id="m-kose" viewBox="0 0 120 120">
+    <path d="M60 12 L108 60 L60 108 L12 60 Z" fill="none" stroke="currentColor" stroke-width="7"/>
+    <path d="M60 38 L82 60 L60 82 L38 60 Z" fill="currentColor"/>
   </symbol>
 
   <!-- === Masal motifleri: her masala bir motif === -->
@@ -245,23 +266,32 @@
     <h1 id="acilis-baslik" class="beliren">Evvel zaman içinde, on masal</h1>
     <p class="giris beliren">
       On Türk halk masalı, kaynaklarıyla birlikte, okumak için tek sayfada.
-      Yazı boyutunu, satır aralığını ve okuma modunu kendine göre ayarla.
     </p>
+    <div class="acilis-eylemler beliren">
+      <a class="eylem" href="#okuma" id="ilk-masal-dugme">İlk masalı aç</a>
+      <a class="acilis-doku" href="#doku">Masalların ortak motiflerine bak</a>
+    </div>
     <p class="acilis-sozluk beliren">
       <button type="button" class="sozluk-kelime" data-kelime="pisik" aria-haspopup="dialog">Pisik</button>,
       <button type="button" class="sozluk-kelime" data-kelime="terek" aria-haspopup="dialog">terek</button>,
       <button type="button" class="sozluk-kelime" data-kelime="tuturuk" aria-haspopup="dialog">tuturuk</button>…
       Altı noktalı eski kelimelere tıkla, anlamı TDK sözlüğünden gelsin.
     </p>
-    <a class="eylem beliren" href="#okuma" id="ilk-masal-dugme">İlk masalı aç</a>
-    <a class="acilis-doku beliren" href="#doku">Masalların ortak motiflerine bak</a>
   </div>
 
+  <!-- Açılış halısı: ortada yıldız, çevresinde her masalın motifi.
+       On motif düğmesini JS ekler; ızgarada boş kalan kenar gözlerine sırayla yerleşirler. -->
   <div class="acilis-saha">
-    <svg class="cini-yildiz" viewBox="0 0 240 240" aria-hidden="true"><use href="#m-cini"/></svg>
+    <div class="hali" id="acilis-hali" role="group" aria-label="Motifinden masal seç">
+      <svg class="hali-kose k1" viewBox="0 0 120 120" aria-hidden="true"><use href="#m-kose"/></svg>
+      <svg class="hali-kose k2" viewBox="0 0 120 120" aria-hidden="true"><use href="#m-kose"/></svg>
+      <svg class="hali-kose k3" viewBox="0 0 120 120" aria-hidden="true"><use href="#m-kose"/></svg>
+      <svg class="hali-kose k4" viewBox="0 0 120 120" aria-hidden="true"><use href="#m-kose"/></svg>
+      <svg class="hali-gobek" viewBox="0 0 240 240" aria-hidden="true"><use href="#m-cini"/></svg>
+    </div>
     <div class="saha-serit">
-      <span>On masal · kaynak metinler</span>
-      <span>Gökten üç elma düştü</span>
+      <span id="hali-ad">Bir motif seç, masalı açılsın</span>
+      <span class="serit-soz">Gökten üç elma düştü</span>
     </div>
   </div>
 </section>
@@ -415,18 +445,32 @@
   <div class="doku-anlatim">
     <h2 id="doku-baslik">Masalların dokusu</h2>
     <p>
-      On masal, sekiz ortak motif. Baklava büyüdükçe motif o masalda daha sık geçiyor.
-      Sayılar her 1.000 kelimede kaç kez geçtiğini gösterir; uzun masallar bu yüzden öne geçmez.
-      Renk, motifin türünü gösterir.
+      On masal, sekiz ortak motif. Sayılar, motifin her 1.000 kelimede kaç kez
+      geçtiğini gösterir; uzun masallar bu yüzden öne geçmez.
     </p>
-    <p>
-      Padişah on masalın yedisinde var. Dev en çok Mitişik Kız'da karşımıza çıkıyor.
-      Sekiz motifin hepsini taşıyan tek masal Kırkıncı Oda.
-    </p>
+    <!-- Boyut anahtarı: baklavaları JS, haritadakiyle aynı hesapla çizer -->
+    <p class="doku-anahtar" id="doku-anahtar"><span>Büyüdükçe daha sık:</span></p>
+
+    <h3>Dokuda ne görünüyor?</h3>
+    <div class="doku-bulgular" id="doku-bulgular">
+      <button type="button" aria-pressed="false" data-motif="padişah">Padişah on masalın yedisinde var.</button>
+      <button type="button" aria-pressed="false" data-motif="dev">Dev en çok Mitişik Kız'da karşımıza çıkıyor.</button>
+      <button type="button" aria-pressed="false" data-masal="08-kirkinci-oda">Sekiz motifin hepsini taşıyan tek masal Kırkıncı Oda.</button>
+    </div>
   </div>
-  <table class="doku-tablo" id="doku-tablo">
-    <caption class="gizli-metin">Motiflerin her 1.000 kelimede geçiş sayısı</caption>
-  </table>
+
+  <!-- Harita bir kilim gibi serilir: uçlarda saçak, içeride baklava sırası -->
+  <div class="kilim-harita">
+    <svg class="sacak" aria-hidden="true"><rect width="100%" height="16" fill="url(#sacak-deseni)"/></svg>
+    <div class="kilim-yuz">
+      <svg class="kilim-su" aria-hidden="true"><rect width="100%" height="34" fill="url(#su-deseni)"/></svg>
+      <table class="doku-tablo" id="doku-tablo">
+        <caption class="gizli-metin">Motiflerin her 1.000 kelimede geçiş sayısı</caption>
+      </table>
+      <svg class="kilim-su" aria-hidden="true"><rect width="100%" height="34" fill="url(#su-deseni)"/></svg>
+    </div>
+    <svg class="sacak" aria-hidden="true"><rect width="100%" height="16" fill="url(#sacak-deseni)"/></svg>
+  </div>
 </section>
 
 <!-- Kilim şeridi: dokuyu derleme notundan ayırır -->
@@ -491,7 +535,7 @@
 
 <!-- Aşağı inince sağ altta beliren dönüş bağlantısı -->
 <a class="yukari" id="yukari" href="#top" hidden>
-  <span aria-hidden="true">↑</span> Başa dön
+  <span aria-hidden="true">↑</span>&nbsp;Başa dön
 </a>
 
 <!-- Sözlük kartı: metinde altı noktalı bir kelimeye tıklanınca açılır -->

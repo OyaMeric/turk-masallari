@@ -51,7 +51,7 @@ panele dönüşür. 360px'te yatay kaydırma yok.
 
 | Bölüm | İddiası | Kanıtı |
 | --- | --- | --- |
-| Açılış | Bu derleme okumak için yapıldı | Başlık, tek cümle, "İlk masalı aç" düğmesi |
+| Açılış | Bu derleme okumak için yapıldı | Başlık, tek cümle, "İlk masalı aç" düğmesi; sağda on masalın motifinden dokunmuş halı |
 | Masallar | On masal, on ayrı tema | Etiketli liste, arama, etikete göre süzme |
 | Okuma | Burada okunur, ayarları sende | Masal metni, A−/A+, satır aralığı, üç tema, üç elma |
 | Masalların dokusu | On masal aynı motiflerle dokunmuş | Sekiz motifin on masaldaki sıklık haritası |
@@ -140,7 +140,7 @@ okunabilirlik aralığının içinde (1.7 ve 60–75 karakter).
 Harici görsel yok. Sayfadaki her görsel **satır içi SVG** ya da CSS ile üretildi:
 
 - **Kilim şeridi:** tekrar eden eşkenar dörtgen ve çengel motifi, `<pattern>` ile.
-- **Çini yıldız:** sekiz kollu yıldız, açılış sahnesinde.
+- **Açılış halısı:** ortada sekiz köşeli yıldız ve üç elma, çevresinde on masalın motifi.
 - **Masal motifleri:** on masalın her birine bir motif — bülbül, çadır, inci, dev, yılan,
   balık, iğ, kırk kapı, turunç, üç ok. Hepsi aynı çizim diliyle: tek çizgi kalınlığı,
   geometrik, palet renkleri. `<symbol>` + `<use>` olarak bir kez tanımlanıp tekrar
@@ -254,6 +254,19 @@ Kelime bulutu, altı yazı boyutu kuralının tek istisnası: orada büyüklük 
 | Üst çubukta bulunulan bölümün altı çizili; telefonda da bağlantılar var | Uzun sayfada nerede olduğu belli değildi, telefonda bölümler arası geçiş yoktu. |
 | Telefonda okuma ayarları düğmenin arkasında, büyük motif yerine satır başına küçük motif | Ayarlar ve motif alanı metni ve listeyi ekranın altına itiyordu. |
 | Kırkıncı Oda çiziminde kapı kısaldı | Kemer son kare sırasının üstüne biniyordu. |
+
+### Açılış ve Masalların dokusu
+
+| Değişiklik | Neden |
+| --- | --- |
+| Açılışta tek yıldız yerine halı: her göz bir masalın motifi, tıklanınca o masal açılır | Büyük görsel yalnızca süstü. Şimdi on masalı ilk ekranda tanıtıyor. |
+| Harita parşömen üstüne serilmiş bir kilim: saçak, baklava sırası, masal adının yanında motifi | Bölüm düz mavi bir tablo gibi duruyordu, adından beklenen dokuma hissi yoktu. |
+| Sayı baklavanın yanında, bütün baklavalar aynı hizada | Sayı altta olunca satırlar yukarı aşağı oynuyordu. |
+| Boyut anahtarı ve tıklanan üç bulgu | Okur haritaya nasıl bakacağını görüyor; bulguya tıklayınca ilgili sütun ya da satır öne çıkıyor. |
+| Motif adları kaydırınca üstte kalır, "Başa dön" sayfanın kenarına çekildi | Sütunların adı kayboluyor, düğme son sütunu kapatıyordu. |
+
+Halı gözlerinin renkleri paletteki bordo, çini mavisi ve hardaldır. Sırayla dönerler, bir anlam taşımazlar;
+aynı masal haritada da aynı renktedir.
 
 Okuma süresi, analizdeki kelime sayısının dakikada 180 kelimeye bölünmesiyle bulunur; yaklaşık bir değerdir.
 

@@ -40,6 +40,8 @@ gerekir; bağlantı yoksa sitenin kendi kısa açıklaması görünür.
 - **Masal sonu** — Masalın kelime bulutu, onu ötekilerden ayıran kelimeler ve kelimeleri en çok
   benzeyen masal.
 - **Masalların dokusu** — On masalda sekiz ortak motifin ne sıklıkla geçtiğini gösteren harita.
+  Yanındaki bulgulara tıklanınca ilgili sütun ya da satır öne çıkar.
+- **Açılış halısı** — On masalın motifi bir halıda durur, her motif kendi masalını açar.
 - **Duyarlı tasarım** — Masaüstünde iki sütun (kenar menü + okuma alanı), telefonda tek
   sütun ve açılır menü. 360px genişlikte yatay kaydırma yok.
 - **Erişilebilirlik** — `lang="tr"`, anlamlı HTML etiketleri, klavye ile tam gezinme,
@@ -148,7 +150,7 @@ Kaynakların tam listesi ve lisans bilgileri: [`kaynaklar.md`](kaynaklar.md)
 Sayfanın kodu ve tasarımı yapay zekâ yardımıyla yazıldı; masal metinleri yazılmadı.
 Ayrıntılı döküm: [`yz-kullanimi.md`](yz-kullanimi.md)
 
-Sayfadaki bütün görseller (kilim şeridi, çini yıldızı, on masal motifi, üç elma) elle
+Sayfadaki bütün görseller (kilim şeridi, açılış halısı, on masal motifi, üç elma) elle
 çizilmiş satır içi SVG'dir. Görsel üreten bir yapay zekâ aracı kullanılmadı. Her görselin
 tasarım yönergesi `gorsel-promptlari/` klasöründe.
 

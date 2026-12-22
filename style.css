@@ -29,6 +29,11 @@
   --doku-saray: #dd6660;
   --doku-peri:  #f3ead9;
 
+  /* Halı gözlerinin zeminleri. Üstlerindeki krem motif üç temada da okunur. */
+  --hali-bordo:  #8e2b2b;
+  --hali-mavi:   #1e4a76;
+  --hali-hardal: #8a5f14;
+
   /* Boşluk ölçeği — hepsi 8px'in katları */
   --bosluk-1: 8px;
   --bosluk-2: 16px;
@@ -48,7 +53,10 @@
   --tip-govde:  20px;                                         /* masal metni, JS ile değişir */
   --tip-ara:    clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem);
   --tip-baslik: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
-  --tip-dev:    clamp(2.375rem, 1.9rem + 1.9vw, 3.25rem);
+  --tip-dev:    clamp(2.375rem, 1.6rem + 2.4vw, 4rem);
+
+  /* Kelime bulutunun en büyük kelimesi; altı adımın dışındaki tek boyut */
+  --bulut-en-buyuk: clamp(2.97rem, 2.375rem + 2.375vw, 4.06rem);
 
   /* Okuma ayarları — JS bunları değiştirir */
   --metin-aralik: 1.7;    /* satır aralığı */
@@ -213,19 +221,23 @@ a {
 .dar-ad { display: none; }          /* kısa adlar yalnızca dar ekranda */
 
 /* --- Aşağıdayken sağ altta duran dönüş bağlantısı --- */
+/* Dar ve dikey durur: sayfanın kenar boşluğuna sığar, listenin ve haritanın üstünü kapatmaz */
 .yukari {
   position: fixed;
-  right: var(--kenar);
-  bottom: var(--bosluk-2);
+  right: 0;
+  bottom: var(--bosluk-3);
   z-index: 25;                       /* anlam kartının (30) altında kalır */
-  padding: 11px var(--bosluk-2);
+  writing-mode: vertical-rl;
+  padding: var(--bosluk-2) 5px;
   background: var(--renk-kagit);
   color: var(--renk-metin);
   border: 2px solid var(--renk-metin);
+  border-right: 0;
   font-size: var(--tip-kucuk);
   line-height: 1.3;
   text-decoration: none;
 }
+.yukari span { display: inline-block; writing-mode: horizontal-tb; }
 .yukari[hidden] { display: none; }
 .yukari:hover { background: var(--renk-secim); }
 
@@ -237,15 +249,15 @@ a {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: stretch;
-  min-height: calc(100svh - 48px);
+  min-height: calc(100svh - var(--ust-boy, 48px));
 }
 
 .acilis-sayfa {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: var(--bosluk-6) var(--kenar) var(--bosluk-7) var(--kenar);
-  max-width: 34rem;
+  padding: var(--bosluk-5) var(--kenar);
+  max-width: 38rem;
   margin-left: auto;
   margin-right: var(--bosluk-5);
 }
@@ -262,18 +274,23 @@ a {
   max-width: 34ch;
   margin-bottom: var(--bosluk-4);
 }
+.acilis-eylemler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-2) var(--bosluk-3);
+}
 
 .acilis-sozluk {
   font-size: var(--tip-orta);
   line-height: 1.6;
   max-width: 44ch;
-  margin-bottom: var(--bosluk-4);
+  margin: var(--bosluk-5) 0 0;
 }
-.acilis-doku { font-size: var(--tip-orta); margin-top: var(--bosluk-3); }
+.acilis-doku { font-size: var(--tip-orta); }
 
 /* Sayfanın tek eylem düğmesi */
 .eylem {
-  align-self: flex-start;
   display: inline-block;
   background: var(--renk-vurgu);
   color: var(--renk-vurgu-yazi);
@@ -288,32 +305,66 @@ a {
 .eylem:hover { background: var(--renk-vurgu-hover); }
 .eylem:active { transform: translateY(1px); }
 
-/* --- Sağ yarı: yerinde duran çini alan --- */
+/* --- Sağ yarı: açılış halısı --- */
 .acilis-saha {
   position: sticky;
-  top: 0;
+  top: var(--ust-boy, 48px);
   align-self: start;
-  height: 100svh;
+  height: calc(100svh - var(--ust-boy, 48px));
+  min-height: 520px;
   background: var(--renk-saha);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
 }
-.acilis-saha .cini-yildiz {
-  width: min(62%, 420px);
-  height: auto;
+/* 4 sütun, 5 sıra: köşelerde baklava, kenarlarda on masal, ortada yıldız */
+.hali {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+}
+.hali-goz {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kose);
   color: var(--renk-saha-yazi);
-  opacity: 0.92;
+  cursor: pointer;
+  transition: background var(--gecis), color var(--gecis);
+  animation: doku-gir 500ms ease backwards;
+  animation-delay: calc(var(--sira) * 60ms);
 }
+@keyframes doku-gir { from { opacity: 0; } }
+.z-bordo  { background: var(--hali-bordo); }
+.z-mavi   { background: var(--hali-mavi); }
+.z-hardal { background: var(--hali-hardal); }
+/* Seçilen göz ters döner: krem zemin, mavi motif */
+.hali-goz:hover,
+.hali-goz:focus-visible { background: var(--renk-saha-yazi); color: var(--renk-saha); }
+.hali-goz:focus-visible { outline-offset: -5px; }
+.hali-motif { width: 100%; height: 66%; }
+.hali-kose {
+  width: 100%;
+  height: 100%;
+  padding: 14%;
+  color: var(--doku-sayi);
+}
+.k1 { grid-area: 1 / 1; }
+.k2 { grid-area: 1 / 4; }
+.k3 { grid-area: 5 / 1; }
+.k4 { grid-area: 5 / 4; }
+.hali-gobek { grid-area: 2 / 2 / 5 / 4; width: 100%; height: 100%; padding: 7%; }
+.yildiz-dis  { fill: none; stroke: var(--doku-sayi); stroke-width: 5; }
+.yildiz-ic   { fill: var(--hali-bordo); stroke: var(--doku-peri); stroke-width: 3; }
+.yildiz-elma { fill: var(--doku-peri); stroke: var(--doku-peri); stroke-width: 1.2; }
 .saha-serit {
-  position: absolute;
-  inset: auto 0 0 0;
   display: flex;
   justify-content: space-between;
   gap: var(--bosluk-2);
-  padding: var(--bosluk-2) var(--bosluk-4);
+  padding: 12px var(--bosluk-3);
   background: var(--renk-kagit);
   color: var(--renk-metin);
   font-size: var(--tip-kucuk);
@@ -751,7 +802,7 @@ a {
 }
 /* --oran 0 ile 1 arasında; JS kelimenin sıklığından hesaplar */
 .bulut li {
-  font-size: calc(var(--tip-orta) + (var(--tip-dev) * 1.25 - var(--tip-orta)) * var(--oran));
+  font-size: calc(var(--tip-orta) + (var(--bulut-en-buyuk) - var(--tip-orta)) * var(--oran));
   line-height: 1.15;
 }
 .ayirt { color: var(--renk-vurgu); }
@@ -774,20 +825,50 @@ a {
 .benzer .yon { display: block; font-size: var(--tip-kucuk); color: var(--renk-soluk); margin-bottom: 4px; }
 
 /* ===========================================================================
-   7b. MASALLARIN DOKUSU — çini zemin üstünde kilim gibi dokunan motif haritası
+   7b. MASALLARIN DOKUSU — parşömenin üstüne serilmiş kilim gibi bir motif haritası
    =========================================================================== */
 .doku {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: var(--bosluk-6);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+  gap: var(--bosluk-5);
   align-items: start;
-  padding: var(--bosluk-6) var(--kenar);
-  background: var(--renk-saha);
-  color: var(--renk-saha-yazi);
+  padding: var(--bosluk-4) var(--kenar) var(--bosluk-6);
 }
-.doku :focus-visible { outline-color: var(--renk-saha-yazi); }
+.doku-anlatim { position: sticky; top: calc(var(--ust-boy, 48px) + var(--bosluk-4)); }
 .doku h2 { font-size: var(--tip-baslik); margin-bottom: var(--bosluk-3); }
+.doku h3 { font-size: var(--tip-ara); margin: var(--bosluk-4) 0 var(--bosluk-2); }
 .doku-anlatim p { font-size: var(--tip-orta); line-height: 1.6; max-width: 48ch; }
+
+/* Boyut anahtarı: haritadaki baklavaların aynısı, aynı ölçekte */
+.doku-anahtar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bosluk-1) var(--bosluk-2); color: var(--renk-soluk); }
+.anahtar-ornek { display: inline-flex; align-items: center; gap: 6px; color: var(--renk-bulut); --baklava-zemin: var(--renk-zemin); }
+
+/* Bulgular: tıklanınca haritada ilgili sütun ya da satır öne çıkar */
+.doku-bulgular { display: grid; gap: var(--bosluk-1); max-width: 26rem; }
+.doku-bulgular button {
+  padding: 12px var(--bosluk-2);
+  text-align: left;
+  background: var(--renk-kagit);
+  color: var(--renk-metin);
+  border: 0;
+  border-radius: var(--kose);
+  font-size: var(--tip-orta);
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background var(--gecis), color var(--gecis);
+}
+.doku-bulgular button:hover { background: var(--renk-secim); }
+.doku-bulgular button[aria-pressed="true"] { background: var(--renk-saha); color: var(--renk-saha-yazi); }
+
+/* --- Kilim: saçak, baklava sırası ve ortada harita --- */
+.sacak, .kilim-su { display: block; width: 100%; }
+.sacak { height: 16px; }
+.kilim-su { height: 34px; }
+#sacak-deseni { color: var(--renk-hardal); }
+#su-deseni { color: var(--doku-sayi); }
+.kilim-yuz { background: var(--renk-saha); color: var(--renk-saha-yazi); }
+.kilim-yuz .doku-tablo { width: calc(100% - var(--bosluk-2)); }   /* sağdaki sayılar kenara yapışmasın */
+.kilim-yuz :focus-visible { outline-color: var(--renk-saha-yazi); }
 .doku-tablo {
   width: 100%;
   border-collapse: collapse;
@@ -795,10 +876,12 @@ a {
   font-size: var(--tip-kucuk);
   line-height: 1.2;
 }
+/* Başlıklar kaydırırken üst çubuğun altında kalır, sütunların adı kaybolmaz */
+.doku-tablo thead { position: sticky; top: var(--ust-boy, 48px); z-index: 5; background: var(--renk-saha); }
 .doku-tablo th { font-weight: 400; }
-.doku-tablo thead td { width: 24%; }
+.doku-tablo thead td { width: 25%; }
 .doku-tablo thead th { padding-bottom: var(--bosluk-1); }
-.doku-gruplar th { font-size: var(--tip-orta); color: var(--renk-saha-yazi); }
+.doku-gruplar th { padding-top: var(--bosluk-1); font-size: var(--tip-orta); color: var(--renk-saha-yazi); }
 /* Grup adının önündeki küçük baklava, sütunlardaki rengin ne anlattığını gösterir */
 .doku-gruplar th::before {
   content: "";
@@ -815,7 +898,11 @@ a {
 .doku-tablo tbody td { color: var(--grup); }
 .doku-tablo tbody th { text-align: left; }
 .doku-tablo tbody button {
-  padding: 6px 6px 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0 0 0 var(--bosluk-3);
   text-align: left;
   background: transparent;
   border: 0;
@@ -825,15 +912,23 @@ a {
   cursor: pointer;
 }
 .doku-tablo tbody button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.doku-tablo tbody td { height: 70px; padding: 2px 0; text-align: center; vertical-align: middle; }
-/* Kilim şeridindeki iç içe baklava: dış çerçeve, zemin rengi aralık, dolu göbek */
+/* Masalın motifi, açılış halısındaki rengiyle */
+.doku-motif { flex: none; width: 38px; height: 38px; padding: 5px; }
+.doku-tablo tbody tr { transition: background var(--gecis); }
+.doku-tablo tbody tr:hover { background: var(--renk-saha-ust); --baklava-zemin: var(--renk-saha-ust); }
+.doku-tablo tbody td { position: relative; height: 46px; padding: 0; text-align: center; vertical-align: middle; }
+.doku-tablo td, .doku-tablo th { transition: opacity var(--gecis); }
+.sonuk { opacity: 0.22; }
+
+/* Kilim şeridindeki iç içe baklava: dış çerçeve, zemin rengi aralık, dolu göbek.
+   Kap sabit boydadır; bütün baklavalar aynı hizada ortalanır. */
+.baklava-kap { display: grid; place-items: center; height: var(--en); }
+.kilim-harita, .doku-anahtar { --en: 44px; }
 .baklava {
-  --en: 46px;
   position: relative;
   display: block;
   width: calc(var(--en) * var(--boy));
   height: calc(var(--en) * var(--boy));
-  margin: 0 auto;
   background: currentColor;
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
@@ -842,11 +937,19 @@ a {
   position: absolute;
   clip-path: inherit;
 }
-.baklava::before { inset: 13%; background: var(--renk-saha); }
+.baklava::before { inset: 13%; background: var(--baklava-zemin, var(--renk-saha)); }
 .baklava::after  { inset: 25%; background: currentColor; }
 .baklava.bos::before, .baklava.bos::after { content: none; }
 .baklava.bos { width: 6px; height: 6px; opacity: 0.35; }
-.baklava-sayi { display: block; color: var(--renk-saha-yazi); margin-top: 2px; font-variant-numeric: tabular-nums; }
+/* Sayı baklavanın sağında durur, baklavaların hizasını bozmaz */
+.baklava-sayi {
+  position: absolute;
+  left: calc(50% + 24px);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--renk-saha-yazi);
+  font-variant-numeric: tabular-nums;
+}
 
 /* ===========================================================================
    8. DERLEME NOTU — ortada duran bir mektup
@@ -915,15 +1018,19 @@ a {
 @media (max-width: 960px) {
   :root { --bosluk-7: 88px; --bosluk-6: 56px; }
 
-  /* Açılış tek kolona iner, çini alan üstte kısa bir panel olur */
+  /* Açılış tek kolona iner; halı üstte iki sıralık bir dokuma şeridine döner,
+     başlık ve düğme ilk ekranda kalır */
   .acilis { grid-template-columns: 1fr; min-height: 0; }
-  .acilis-saha { order: -1; height: 56svh; position: relative; }
+  .acilis-saha { order: -1; position: static; height: auto; min-height: 0; }
+  .hali { grid-template-columns: repeat(5, 1fr); grid-template-rows: none; grid-auto-rows: min(20vw, 130px); }
+  .hali-kose, .hali-gobek, .serit-soz { display: none; }
+  .saha-serit { padding: 10px var(--kenar); }
   .acilis-sayfa {
     max-width: none;
     margin: 0;
-    padding: var(--bosluk-5) var(--kenar) var(--bosluk-6);
+    padding: var(--bosluk-4) var(--kenar) var(--bosluk-6);
   }
-  .eylem { align-self: stretch; text-align: center; }
+  .acilis-sozluk { margin-top: var(--bosluk-4); }
 
   /* Masallar bölümü tek kolon; motif üstte bant olur */
   .masallar-govde { grid-template-columns: 1fr; gap: var(--bosluk-4); }
@@ -981,6 +1088,7 @@ a {
 
   .gezinme { grid-template-columns: 1fr; }
   .doku { grid-template-columns: minmax(0, 1fr); gap: var(--bosluk-4); }
+  .doku-anlatim { position: static; }
   .alt { grid-template-columns: 1fr; gap: var(--bosluk-1); }
   .alt nav { justify-self: start; flex-wrap: wrap; }
   .alt .sag { justify-self: start; }
@@ -998,16 +1106,21 @@ a {
   }
   /* Dönüş bağlantısı telefonda yalnızca ok olur, listeyi kapatmaz.
      Yazısı ekran okuyucu için yerinde durur. */
-  .yukari { width: 44px; height: 44px; padding: 0; overflow: hidden; white-space: nowrap; text-indent: 60px; }
+  .yukari { writing-mode: horizontal-tb; width: 44px; height: 44px; padding: 0; overflow: hidden; white-space: nowrap; text-indent: 60px; }
   .yukari span { position: absolute; inset: 0; text-indent: 0; text-align: center; font-size: var(--tip-ara); line-height: 38px; }
   /* Motif adları dikey yazılır ki sekiz sütun yan yana sığsın */
-  .doku-tablo thead td { width: 31%; }
-  .doku-gruplar th { font-size: var(--tip-kucuk); }
+  .doku { padding-left: 0; padding-right: 0; }      /* kilim ekranı boydan boya kaplar */
+  .doku-anlatim { padding: 0 var(--kenar); }
+  .doku-tablo thead td { width: 33%; }
+  .doku-gruplar th { font-size: var(--tip-kucuk); letter-spacing: -0.02em; }
   .doku-gruplar th::before { display: block; margin: 0 auto 4px; }
   .doku-tablo thead th span { writing-mode: vertical-rl; transform: rotate(180deg); }
-  .doku-tablo tbody button { font-size: var(--tip-kucuk); }
-  .doku-tablo tbody td { height: 48px; }
-  .baklava { --en: 28px; }
+  .doku-tablo tbody button { padding-left: var(--bosluk-1); gap: 6px; font-size: var(--tip-kucuk); }
+  .doku-motif { width: 28px; height: 28px; padding: 3px; }
+  .doku-tablo tbody td { height: 52px; }
+  .kilim-harita { --en: 28px; }
+  /* Dar sütunda sayı baklavanın yanına sığmaz, altına iner */
+  .baklava-sayi { position: static; display: block; transform: none; }
   .bulut { padding: var(--bosluk-3) var(--bosluk-2); gap: 0 var(--bosluk-2); }
 }
 
@@ -1016,7 +1129,6 @@ a {
   #arama { width: 100%; }
   .arama-kutu { width: 100%; flex-direction: column; align-items: stretch; gap: 6px; }
   .elmalar svg { width: 66px; height: 24px; }
-  .saha-serit { flex-direction: column; gap: 4px; padding: var(--bosluk-2); }
 }
 
 /* Hareketi azaltmak isteyen kullanıcı için bütün geçişler kapanır */

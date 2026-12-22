@@ -14,11 +14,11 @@ yorum satırlarıyla bölünmüş.
 | 1 | `DEĞİŞKENLER` | Bütün renkler, boşluklar ve yazı boyutları `:root` altında tanımlı. Sayfanın hiçbir yerinde doğrudan renk kodu yazılmaz. Altında sepya ve koyu temalar aynı değişkenleri yeniden tanımlar — tema değiştirmek bu yüzden tek satırlık iş. |
 | 2 | `SIFIRLAMA VE TEMEL` | Tarayıcı varsayılanlarını temizler, gövde yazı tipini ve odak halkasını kurar. "İçeriğe atla" bağlantısı burada. |
 | 3 | `ÜST ÇUBUK` | Sayfanın üstünde duran (sticky) çubuk: marka, üç elma göstergesi, gezinme bağlantıları. |
-| 4 | `AÇILIŞ` | İkiye bölünmüş sahne. Sol yarı kayar, sağ yarı `position: sticky` ile yerinde durur. |
+| 4 | `AÇILIŞ` | İkiye bölünmüş sahne. Sağdaki halı 4 sütun 5 sıralık bir ızgaradır; telefonda iki sıralık şerit olur. |
 | 5 | `KİLİM ŞERİDİ` | Bölümleri ayıran desenli şerit. |
 | 6 | `MASALLAR BÖLÜMÜ` | Arama kutusu, etiket düğmeleri ve masal listesi. Solda yerinde duran motif alanı. |
 | 7 | `OKUMA BÖLÜMÜ` | Solda kenar menü (ray) + okuma ayarları, sağda masal metni. Metin sütunu `--metin-olcu` ile 66 karakterde tutulur. |
-| 7b | `MASALLARIN DOKUSU` | Çini mavisi zeminde motif haritası. Baklavanın boyu `--boy` değişkeninden gelir. Sözlük kelimesi, anlam kartı ve kelime bulutu stilleri 7. bölümün sonunda. |
+| 7b | `MASALLARIN DOKUSU` | Kilim biçimindeki motif haritası; başlık satırı `position: sticky` ile üstte kalır. Baklavanın boyu `--boy` değişkeninden gelir. Sözlük kelimesi, anlam kartı ve kelime bulutu stilleri 7. bölümün sonunda. |
 | 8 | `DERLEME NOTU` | Ortada duran dar mektup kolonu. |
 | 9 | `ALT SATIR` | Üç sütunlu tek satırlık alt bilgi. |
 | 10 | `GİRİŞ HAREKETİ` | `.beliren` sınıfı: parçalar başta saydam ve 20px aşağıda; `.gorundu` eklenince yerine oturur. |
@@ -46,10 +46,10 @@ yorum satırlarıyla bölünmüş.
 | 14 | `OKUMA İLERLEMESİ` | Metin kutusunun ekrana göre konumundan okunan oranı hesaplar, üç elmayı doldurur. Doluluk `<clipPath>` dikdörtgeninin `y` ve `height` değeriyle çizilir. Oran %98'i geçince masal "okundu" sayılır. |
 | 15 | `TELEFONDA AÇILIR MENÜ` | 960px altında masal listesi ve okuma ayarları kapalı başlar; iki düğme `aria-expanded` ile açıp kapatır, aynı anda yalnızca biri açık kalır. |
 | 16 | `GİRİŞ HAREKETİ` | `IntersectionObserver` ile bölüm parçaları ekrana girdikçe sırayla belirir. Tarayıcı desteklemezse hepsi doğrudan görünür. |
-| 17 | `SAYFADA YÖN BULMA` | "Başa dön" bağlantısını aşağı inince gösterir, okurken gizler. Üst çubukta bulunulan bölümü işaretler. Başa gitme işini tarayıcı yapar (`href="#top"`). |
+| 17 | `SAYFADA YÖN BULMA` | "Başa dön" bağlantısını aşağı inince gösterir, okurken gizler. Üst çubukta bulunulan bölümü işaretler. `haliyiCiz()` açılış halısına on motif düğmesini ekler. Başa gitme işini tarayıcı yapar (`href="#top"`). |
 | 18 | `MASAL SÖZLÜĞÜ` | `sozlukEslesmeleri()` her sözlük kelimesini masalda ilk geçtiği yerde bulur. Tıklanınca `tdkdanGetir()` TDK'ya `fetch` ile sorar, `tdkAlaniniDoldur()` cevabı karta yazar. |
 | 19 | `MASAL SONU` | Kelime bulutunu, ayırt eden kelimeleri ve benzer masal düğmesini `analiz.js` verisinden çizer. |
-| 20 | `MOTİF HARİTASI` | On masal ve sekiz motiften oluşan tabloyu çizer. Baklavanın alanı orana göre büyür, bu yüzden boyu karekökle hesaplanır. |
+| 20 | `MOTİF HARİTASI` | On masal ve sekiz motiften oluşan tabloyu çizer. Baklavanın alanı orana göre büyür, bu yüzden boyu karekökle hesaplanır. `bulgulariBagla()` bir bulguya tıklanınca ilgisiz gözleri soluklaştırır. |
 | 21 | `BAŞLAT` | Yukarıdakileri sırayla çağırır: ayarları yükle → uygula → düğmeleri bağla → haritayı ve listeleri çiz → ilk masalı aç → kaydırmayı dinle. |
 
 ---
