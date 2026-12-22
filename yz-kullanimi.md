@@ -82,4 +82,14 @@ Her dosyada: görselin sayfadaki yeri, SVG kimliği, tasarım prompt'u, geometri
 
 ---
 
+## Final projesi
+
+| Araç | Sürüm / model | Ne için |
+| --- | --- | --- |
+| Claude Code (Anthropic) | Opus 5.6 | `analiz/masal_analizi.ipynb` notebook'unun kodu, grafik tasarımları, sözlük kelimelerinin ilk seçimi, kısa açıklamaların ve grafik yorumlarının taslakları |
+
+Kelime anlamları TDK sözlüğünden gelir. Masal metinlerine dokunulmadı.
+
+---
+
 **Derleyen:** Oya Meriç Alpay
