@@ -25,8 +25,11 @@ gerekir; bağlantı yoksa sitenin kendi kısa açıklaması görünür.
 - **Arama** — Masal başlığında ve metnin içinde anlık arama. Eşleşen kelimeler okuma
   alanında işaretlenir.
 - **Etikete göre süzme** — "dev", "aşk", "keloğlan" gibi etiketlerle liste daraltılır.
-  Etiketler masal dosyalarının künyesinden toplanır, elle liste tutulmaz; en sık geçenler
-  başta gösterilir, kalanlar tek tıkla açılır.
+  Etiketler masal dosyalarının künyesinden toplanır, elle liste tutulmaz; birden çok masalda
+  geçenler başta gösterilir, kalanlar tek tıkla açılır.
+- **Masal listesi** — Her satırda masalın etiketleri, yaklaşık okuma süresi ve okunup okunmadığını
+  gösteren elma vardır.
+- **Başa dönüş** — Aşağı inince sağ altta "Başa dön" bağlantısı belirir; üstteki site adı da aynı işi görür.
 - **Okuma ayarları** — Yazı boyutu (A− / A+, 18–28px), satır aralığı (sıkı / normal / geniş),
   okuma modu (açık / sepya / koyu). Ayarlar `localStorage`'a kaydedilir, tarayıcı izin
   vermezse sayfa yine çalışır.

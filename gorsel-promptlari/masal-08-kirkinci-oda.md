@@ -11,7 +11,8 @@ yavaşça karşı motife geçer.
 
 > Üstte beş sıra, her sırada sekiz tane olmak üzere kırk küçük dolu kare çiz — kapalı
 > odalar. Altta, bu dizinin ortasında tek bir kemerli kapı: dikdörtgen gövde, üstü yarım
-> daire kemer, içinde küçük bir anahtar deliği dairesi, altında zemin çizgisi. Kapı açık
+> daire kemer, içinde küçük bir anahtar deliği dairesi, altında zemin çizgisi. Kemerin tepesi
+> son kare sırasına değmesin, arada boşluk kalsın. Kapı açık
 > değil ama ötekilerden farklı: o çizgiyle, ötekiler dolu.
 
 ## Ortak çizim kuralları

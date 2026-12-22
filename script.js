@@ -541,6 +541,7 @@ function yerIsaretleriniYukle() {
 
 function yerCubuguKonumunuGuncelle() {
   const ust = bul(".ust").getBoundingClientRect().height + 8;
+  document.documentElement.style.setProperty("--ust-boy", ust - 8 + "px");
   document.documentElement.style.setProperty("--yer-cubugu-ust", ust + "px");
 }
 
@@ -554,7 +555,7 @@ function yerIsaretiDurumunuGuncelle() {
   bul("#yere-don").disabled = !kayit;
   bul("#yer-durumu").textContent = kayit
     ? "Bu masalda kayıtlı yerin var."
-    : "Bu masalda kayıtlı yer yok.";
+    : "";   // kayıt yokken "Kaldığım yere dön" zaten kapalı, ayrıca yazmaya gerek yok
 }
 
 function okumaYeriniKaydet() {
@@ -628,68 +629,115 @@ function okundumu(masal) {
   return durum.okunanlar.includes(masal.id);
 }
 
+/* Dakikada okunan ortalama kelime. Tahmin olduğu için ekran okuyucuya "yaklaşık" denir. */
+const OKUMA_HIZI = 180;
+
+function okumaSuresi(masal) {
+  return Math.max(1, Math.round(ANALIZ.masallar[masal.id].kelimeSayisi / OKUMA_HIZI));
+}
+
+/* index.html'deki bir <symbol>'ü gösteren küçük SVG üretir */
+function sembol(kimlik, kutu, sinif) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", sinif);
+  svg.setAttribute("viewBox", kutu);
+  svg.setAttribute("aria-hidden", "true");
+  const kullan = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  kullan.setAttribute("href", kimlik);
+  svg.appendChild(kullan);
+  return svg;
+}
+
+/* Listedeki tek satır: elma, başlık ve etiketler, okuma süresi */
+function satirCiz(masal, indeks) {
+  const satir = yeni("li");
+  satir.className = "masal-satir";
+  const acik = indeks === durum.acikIndeks;
+  const okundu = okundumu(masal);
+
+  const dugme = yeni("button");
+  dugme.className = "masal-dugme";
+  dugme.type = "button";
+  if (acik) dugme.setAttribute("aria-current", "true");
+
+  // Dar ekranda büyük motif alanı yerine her satır kendi motifini taşır
+  const motif = bul("#liste-motif").children[indeks].getAttribute("href");
+  dugme.appendChild(sembol(motif, "0 0 120 120", "satir-motif"));
+
+  // Elma: içi dolu olan okundu, boş olan henüz okunmadı
+  dugme.appendChild(sembol("#elma-yol", "0 0 24 28", "okundu-isaret" + (okundu ? " dolu" : "")));
+
+  const ad = yeni("span");
+  ad.className = "satir-ad";
+  if (okundu) {
+    const okunduYazi = yeni("span", "Okundu: ");
+    okunduYazi.className = "gizli-metin";
+    ad.appendChild(okunduYazi);
+  }
+  const baslik = yeni("span", masal.baslik);
+  baslik.className = "satir-baslik";
+  ad.appendChild(baslik);
+  const etiketler = yeni("span", masal.etiketler.join(" · "));
+  etiketler.className = "satir-etiket";
+  ad.appendChild(etiketler);
+  // Açık masalın altında kısa bir tanıtım belirir
+  if (acik) {
+    const ozet = yeni("span", ilkCumleler(masal));
+    ozet.className = "satir-ozet";
+    ad.appendChild(ozet);
+  }
+  dugme.appendChild(ad);
+
+  const sag = yeni("span");
+  sag.className = "satir-sag";
+  const yaklasik = yeni("span", "yaklaşık ");
+  yaklasik.className = "gizli-metin";
+  sag.appendChild(yaklasik);
+  sag.appendChild(yeni("span", okumaSuresi(masal) + " dk"));
+  const oku = yeni("span", "Oku");
+  oku.className = "satir-oku";
+  sag.appendChild(oku);
+  dugme.appendChild(sag);
+
+  dugme.addEventListener("click", () => masalAc(indeks, true));
+  dugme.addEventListener("mouseenter", () => motifiDegistir(indeks));
+  dugme.addEventListener("focus", () => motifiDegistir(indeks));
+
+  satir.appendChild(dugme);
+  return satir;
+}
+
 function listeyiCiz() {
   const liste = bul("#masal-listesi");
   liste.textContent = "";                      // önce temizle
 
   const gosterilecek = suzulmusMasallar();
-
-  gosterilecek.forEach(masal => {
-    const indeks = MASALLAR.indexOf(masal);
-
-    const satir = yeni("li");
-    satir.className = "masal-satir";
-
-    const dugme = yeni("button");
-    dugme.className = "masal-dugme";
-    dugme.type = "button";
-    if (indeks === durum.acikIndeks) dugme.setAttribute("aria-current", "true");
-
-    // Başlık (okunduysa önünde dolu elma)
-    const adAlani = yeni("span");
-    if (okundumu(masal)) {
-      const isaret = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      isaret.setAttribute("class", "okundu-isaret");
-      isaret.setAttribute("viewBox", "0 0 24 28");
-      isaret.setAttribute("aria-hidden", "true");
-      const kullan = document.createElementNS("http://www.w3.org/2000/svg", "use");
-      kullan.setAttribute("href", "#elma-yol");
-      isaret.appendChild(kullan);
-      adAlani.appendChild(isaret);
-      const okunduYazi = yeni("span", "Okundu: ");
-      okunduYazi.className = "gizli-metin";
-      adAlani.appendChild(okunduYazi);
-    }
-    adAlani.appendChild(document.createTextNode(masal.baslik));
-    dugme.appendChild(adAlani);
-
-    // Sağda etiketler
-    const etiketAlani = yeni("span", masal.etiketler.join(" · "));
-    etiketAlani.className = "satir-etiket";
-    dugme.appendChild(etiketAlani);
-
-    dugme.addEventListener("click", () => masalAc(indeks, true));
-    dugme.addEventListener("mouseenter", () => motifiDegistir(indeks));
-    dugme.addEventListener("focus", () => motifiDegistir(indeks));
-
-    satir.appendChild(dugme);
-
-    // Açık masalın altında kısa bir tanıtım satırı belirir
-    if (indeks === durum.acikIndeks) {
-      const ozet = yeni("p", ilkCumleler(masal));
-      ozet.className = "satir-ozet";
-      satir.appendChild(ozet);
-    }
-
-    liste.appendChild(satir);
-  });
+  gosterilecek.forEach(masal => liste.appendChild(satirCiz(masal, MASALLAR.indexOf(masal))));
 
   // Sonuç sayısını duyur
   const sayi = gosterilecek.length;
-  let bilgi = sayi + " masal";
-  if (durum.arama) bilgi += ' · "' + durum.arama + '" aramasıyla';
+  let bilgi = sayi === 0 ? "Eşleşen masal yok" : sayi + " masal";
+  if (durum.arama) bilgi += ' · "' + durum.arama + '" araması';
   if (durum.etiket) bilgi += " · " + durum.etiket;
-  bul("#sonuc-sayisi").textContent = sayi === 0 ? "Eşleşen masal yok." : bilgi;
+  bul("#sonuc-sayisi").textContent = bilgi;
+  bul("#suzgec-temizle").hidden = !durum.arama && !durum.etiket;
+
+  bul("#okunan-sayisi").textContent =
+    MASALLAR.filter(okundumu).length + " / " + MASALLAR.length + " okundu";
+}
+
+/* Fare listeden çıkınca motif, açık olan masala geri döner */
+function listeyiBagla() {
+  bul("#masal-listesi").addEventListener("mouseleave", () => motifiDegistir(durum.acikIndeks));
+
+  bul("#suzgec-temizle").addEventListener("click", () => {
+    durum.arama = "";
+    durum.etiket = "";
+    bul("#arama").value = "";
+    etiketleriCiz();
+    masalAc(durum.acikIndeks, false);
+    bul("#arama").focus();
+  });
 }
 
 /* Listede gösterilecek kısa tanıtım: metnin ilk ~140 karakteri */
@@ -720,9 +768,11 @@ function etiketleriCiz() {
     return a.localeCompare(b, "tr");
   });
 
-  // Etiket çok olduğu için başta yalnızca en sık geçen ONU gösterilir.
+  // Başta yalnızca birden çok masalda geçen etiketler gösterilir; tek masallık
+  // etiket süzmeye pek yaramaz, onlar "etiket daha" düğmesinin arkasında durur.
   // Seçili etiket listede yoksa o da gösterilir ki düğmesi kaybolmasın.
-  let gosterilecek = durum.tumEtiketler ? hepsi : hepsi.slice(0, 10);
+  const ortaklar = hepsi.filter(e => sayac[e] > 1);
+  let gosterilecek = durum.tumEtiketler ? hepsi : ortaklar;
   if (durum.etiket && !gosterilecek.includes(durum.etiket)) {
     gosterilecek = gosterilecek.concat([durum.etiket]);
   }
@@ -734,6 +784,12 @@ function etiketleriCiz() {
 
   girdiler.forEach(girdi => {
     const dugme = yeni("button", girdi.ad);
+    // Yanındaki sayı, etiketin kaç masalda geçtiğini söyler
+    if (sayac[girdi.deger] > 1) {
+      const adet = yeni("span", " " + sayac[girdi.deger]);
+      adet.className = "etiket-adet";
+      dugme.appendChild(adet);
+    }
     dugme.type = "button";
     dugme.className = "etiket-dugme";
     dugme.dataset.etiket = girdi.deger;
@@ -749,7 +805,7 @@ function etiketleriCiz() {
   });
 
   // Kalan etiketleri açıp kapatan düğme
-  const kalan = hepsi.length - 10;
+  const kalan = hepsi.length - ortaklar.length;
   if (kalan > 0) {
     const ac = yeni("button", durum.tumEtiketler ? "Daha az etiket" : kalan + " etiket daha");
     ac.type = "button";
@@ -817,8 +873,8 @@ function masalAc(indeks, kaydir) {
   listeyiCiz();
   rayiCiz();
 
-  if (kaydir === "baslik") {
-    // Önceki/sonraki geçişinde yeni başlığı üst çubuğun altında göster.
+  if (kaydir) {
+    // Hangi düğmeden açılırsa açılsın yeni başlığı üst çubuğun altında göster.
     // Odağın otomatik kaydırması ve yumuşak kaydırma birbiriyle yarışmasın.
     const baslik = bul("#masal-baslik");
     baslik.focus({ preventScroll: true });
@@ -829,13 +885,6 @@ function masalAc(indeks, kaydir) {
 
   ilerlemeyiHesapla();
   ayarlariKaydet();
-
-  if (kaydir === true) {
-    bul("#okuma").scrollIntoView({ behavior: "smooth", block: "start" });
-    // Klavyeyle gezen kullanıcı için odağı masalın başlığına taşı;
-    // yoksa liste yeniden çizildiği için odak sayfanın başına düşerdi.
-    bul("#masal-baslik").focus();
-  }
 }
 
 /* Bir paragrafı <p> olarak çizer. Sözlük kelimeleri düğme, arama eşleşmeleri
@@ -921,10 +970,10 @@ function gezinmeyiGuncelle() {
 
 function gezinmeyiBagla() {
   bul("#onceki-dugme").addEventListener("click", () => {
-    if (durum.acikIndeks > 0) masalAc(durum.acikIndeks - 1, "baslik");
+    if (durum.acikIndeks > 0) masalAc(durum.acikIndeks - 1, true);
   });
   bul("#sonraki-dugme").addEventListener("click", () => {
-    if (durum.acikIndeks < MASALLAR.length - 1) masalAc(durum.acikIndeks + 1, "baslik");
+    if (durum.acikIndeks < MASALLAR.length - 1) masalAc(durum.acikIndeks + 1, true);
   });
 }
 
@@ -940,7 +989,10 @@ function rayiCiz() {
     const dugme = yeni("button", masal.baslik);
     dugme.type = "button";
     if (indeks === durum.acikIndeks) dugme.setAttribute("aria-current", "true");
-    dugme.addEventListener("click", () => masalAc(indeks, false));
+    dugme.addEventListener("click", () => {
+      menuleriKapat();
+      masalAc(indeks, true);
+    });
     satir.appendChild(dugme);
     liste.appendChild(satir);
   });
@@ -1076,28 +1128,36 @@ function elmalariDoldur(oran) {
 /* ===========================================================================
    15. TELEFONDA AÇILIR MENÜ
    =========================================================================== */
+/* Dar ekranda iki açılır alan var: masal listesi ve okuma ayarları */
+const ACILIR_ALANLAR = [
+  { dugme: "#menu-dugme",      alan: "#ray-liste" },
+  { dugme: "#ayar-menu-dugme", alan: "#ayar-alani" }
+];
+const telefonSorgu = window.matchMedia("(max-width: 960px)");
+
+function alaniAyarla(acilir, acik) {
+  bul(acilir.alan).dataset.acik = acik ? "evet" : "hayir";
+  bul(acilir.dugme).setAttribute("aria-expanded", String(acik));
+}
+
+/* Telefonda ikisi de kapanır; masaüstünde her zaman açık dururlar */
+function menuleriKapat() {
+  ACILIR_ALANLAR.forEach(acilir => alaniAyarla(acilir, !telefonSorgu.matches));
+}
+
 function menuyuBagla() {
-  const dugme = bul("#menu-dugme");
-  const liste = bul("#ray-liste");
-
-  // Telefonda liste kapalı başlar
-  const telefonSorgu = window.matchMedia("(max-width: 960px)");
-
-  function baslangicDurumu() {
-    const telefon = telefonSorgu.matches;
-    liste.dataset.acik = telefon ? "hayir" : "evet";
-    dugme.setAttribute("aria-expanded", telefon ? "false" : "true");
-  }
-  baslangicDurumu();
+  menuleriKapat();
 
   // Yalnızca masaüstü/telefon eşiği geçildiğinde sıfırla.
   // "resize" kullanılsaydı telefonda adres çubuğu gizlenince menü kapanırdı.
-  telefonSorgu.addEventListener("change", baslangicDurumu);
+  telefonSorgu.addEventListener("change", menuleriKapat);
 
-  dugme.addEventListener("click", () => {
-    const acik = liste.dataset.acik === "evet";
-    liste.dataset.acik = acik ? "hayir" : "evet";
-    dugme.setAttribute("aria-expanded", String(!acik));
+  ACILIR_ALANLAR.forEach(acilir => {
+    bul(acilir.dugme).addEventListener("click", () => {
+      const acilacak = bul(acilir.alan).dataset.acik !== "evet";
+      menuleriKapat();                    // aynı anda tek alan açık kalsın
+      alaniAyarla(acilir, acilacak);
+    });
   });
 }
 
@@ -1126,12 +1186,43 @@ function girisHareketi() {
 }
 
 /* ===========================================================================
-   17. BAŞA DÖN
+   17. SAYFADA YÖN BULMA
+   "Başa dön" bağlantısının görünmesi, üst çubukta bulunulan bölümün
+   işaretlenmesi ve açılıştaki okuma düğmesi. Sayfanın başına gitme işini
+   tarayıcı yapar (href="#top"), betik yalnızca ne zaman görüneceğine karar verir.
    =========================================================================== */
-function basaDonBagla() {
-  bul("#basa-don").addEventListener("click", olay => {
+let sonKaydirma = 0;
+
+function yonuGuncelle() {
+  const konum = window.scrollY;
+  const yukariGidiyor = konum < sonKaydirma;
+  sonKaydirma = konum;
+
+  // Masal okunurken metnin üstünü kapatmasın: orada yalnızca yukarı kaydırınca çıkar
+  const metin = bul("#masal-metin").getBoundingClientRect();
+  const okuyor = metin.top < window.innerHeight && metin.bottom > window.innerHeight;
+  const asagida = konum > window.innerHeight * 0.8;
+  bul("#yukari").hidden = !asagida || (okuyor && !yukariGidiyor);
+
+  // Ekranın üst üçte birinde hangi bölüm varsa bağlantısı işaretlenir
+  const cizgi = window.innerHeight / 3;
+  document.querySelectorAll(".ust-gezinme a").forEach(baglanti => {
+    const kutu = bul(baglanti.getAttribute("href")).getBoundingClientRect();
+    if (kutu.top <= cizgi && kutu.bottom > cizgi) baglanti.setAttribute("aria-current", "true");
+    else baglanti.removeAttribute("aria-current");
+  });
+}
+
+function yonBulmayiBagla() {
+  window.addEventListener("scroll", yonuGuncelle, { passive: true });
+  window.addEventListener("resize", yonuGuncelle);
+
+  // Daha önce okumaya başlayan biri "ilk masal" yerine kaldığı masala döner
+  const dugme = bul("#ilk-masal-dugme");
+  if (durum.acikIndeks > 0 || durum.okunanlar.length) dugme.textContent = "Okumaya devam et";
+  dugme.addEventListener("click", olay => {
     olay.preventDefault();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    masalAc(durum.acikIndeks, true);
   });
 }
 
@@ -1344,7 +1435,7 @@ function masalSonunuCiz(masal) {
 function masalSonunuBagla() {
   bul("#benzer-dugme").addEventListener("click", () => {
     const benzer = ANALIZ.masallar[MASALLAR[durum.acikIndeks].id].benzer.id;
-    masalAc(MASALLAR.findIndex(m => m.id === benzer), "baslik");
+    masalAc(MASALLAR.findIndex(m => m.id === benzer), true);
   });
 }
 
@@ -1394,7 +1485,7 @@ function dokuyuCiz() {
     const dugme = yeni("button", veri.kisaAd);
     dugme.type = "button";
     dugme.setAttribute("aria-label", masal.baslik + " masalını aç");
-    dugme.addEventListener("click", () => masalAc(indeks, "baslik"));
+    dugme.addEventListener("click", () => masalAc(indeks, true));
     ad.appendChild(dugme);
     satir.appendChild(ad);
 
@@ -1426,7 +1517,8 @@ function baslat() {
   aramayiBagla();
   gezinmeyiBagla();
   menuyuBagla();
-  basaDonBagla();
+  yonBulmayiBagla();
+  listeyiBagla();
   sozluguBagla();
   masalSonunuBagla();
 
@@ -1440,6 +1532,7 @@ function baslat() {
   window.addEventListener("scroll", ilerlemeyiHesapla, { passive: true });
   window.addEventListener("resize", ilerlemeyiHesapla);
   ilerlemeyiHesapla();
+  yonuGuncelle();
 
   girisHareketi();
 }

@@ -243,4 +243,18 @@ sayılar da yazdığı için renkleri ayırt edemeyen okur da haritayı okuyabil
 
 Kelime bulutu, altı yazı boyutu kuralının tek istisnası: orada büyüklük süs değil, verinin kendisi.
 
+### Kullanım düzeni
+
+| Değişiklik | Çözdüğü sorun |
+| --- | --- |
+| Masal satırında etiketler başlığın altında, sağda okuma süresi ve "Oku" | Etiketler başlıktan uzaktı ve tıklanacak gibi duruyordu. Satırın masalı açtığı belli olmuyordu. |
+| Her satırda elma: dolusu okundu, boşu okunmadı; üstte "3 / 10 okundu" | Elma yalnızca okunmuş masalda vardı, anlamı yazmıyordu ve başlıkların hizasını bozuyordu. |
+| Önce yalnızca birden çok masalda geçen etiketler, yanlarında masal sayısı | On etiketin yarısı tek masala götürüyordu. |
+| "Başa dön" bağlantısı ve tıklanabilir site adı | Sayfanın altından yukarı dönmek için uzun uzun kaydırmak gerekiyordu. Masal okurken bağlantı çekilir, yukarı kaydırınca gelir. |
+| Üst çubukta bulunulan bölümün altı çizili; telefonda da bağlantılar var | Uzun sayfada nerede olduğu belli değildi, telefonda bölümler arası geçiş yoktu. |
+| Telefonda okuma ayarları düğmenin arkasında, büyük motif yerine satır başına küçük motif | Ayarlar ve motif alanı metni ve listeyi ekranın altına itiyordu. |
+| Kırkıncı Oda çiziminde kapı kısaldı | Kemer son kare sırasının üstüne biniyordu. |
+
+Okuma süresi, analizdeki kelime sayısının dakikada 180 kelimeye bölünmesiyle bulunur; yaklaşık bir değerdir.
+
 Yer imi çubuğu artık masal metniyle birlikte bitiyor; önceden masal sonuna taşıp başlığı kapatıyordu.

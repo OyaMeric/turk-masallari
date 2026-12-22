@@ -96,7 +96,8 @@ html[data-tema="koyu"] {
    Sayfadaki tek yazı tipini devralsınlar diye bu kural gerekli. */
 button, input, select, textarea { font-family: inherit; }
 
-html { scroll-behavior: smooth; }
+/* Bağlantıyla gidilen bölüm üst çubuğun altında kalmasın; --ust-boy değerini JS ölçer */
+html { scroll-behavior: smooth; scroll-padding-top: var(--ust-boy, 48px); }
 
 body {
   margin: 0;
@@ -176,7 +177,11 @@ a {
 .marka {
   font-size: var(--tip-orta);
   letter-spacing: -0.01em;
+  color: var(--renk-metin);
+  text-decoration: none;
+  justify-self: start;
 }
+.marka:hover { text-decoration: underline; }
 
 /* --- Üç elma: sayfanın okuma ilerlemesi --- */
 .elmalar {
@@ -198,6 +203,31 @@ a {
 }
 .ust-gezinme a { color: var(--renk-metin); text-decoration: none; }
 .ust-gezinme a:hover { text-decoration: underline; }
+/* Ekranda o an hangi bölüm varsa */
+.ust-gezinme a[aria-current] {
+  color: var(--renk-vurgu);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.dar-ad { display: none; }          /* kısa adlar yalnızca dar ekranda */
+
+/* --- Aşağıdayken sağ altta duran dönüş bağlantısı --- */
+.yukari {
+  position: fixed;
+  right: var(--kenar);
+  bottom: var(--bosluk-2);
+  z-index: 25;                       /* anlam kartının (30) altında kalır */
+  padding: 11px var(--bosluk-2);
+  background: var(--renk-kagit);
+  color: var(--renk-metin);
+  border: 2px solid var(--renk-metin);
+  font-size: var(--tip-kucuk);
+  line-height: 1.3;
+  text-decoration: none;
+}
+.yukari[hidden] { display: none; }
+.yukari:hover { background: var(--renk-secim); }
 
 /* ===========================================================================
    4. AÇILIŞ — ikiye bölünmüş sahne
@@ -316,7 +346,7 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--bosluk-2) var(--bosluk-3);
-  margin-bottom: var(--bosluk-4);
+  margin-bottom: var(--bosluk-5);
 }
 .arama-kutu {
   display: flex;
@@ -334,7 +364,6 @@ a {
   border: 2px solid var(--renk-metin);
   border-radius: var(--kose);
 }
-.sonuc-sayisi { font-size: var(--tip-kucuk); color: var(--renk-soluk); }
 
 .etiketler { display: flex; flex-wrap: wrap; gap: var(--bosluk-1); }
 .etiket-dugme {
@@ -353,6 +382,7 @@ a {
   border-color: var(--renk-saha);
   color: var(--renk-saha-yazi);
 }
+.etiket-adet { opacity: 0.75; font-variant-numeric: tabular-nums; }
 /* "N etiket daha" düğmesi: süzgeç değil, liste açıcı — çerçevesiz dursun */
 .etiket-daha {
   border-color: transparent;
@@ -371,8 +401,12 @@ a {
 }
 .motif-alan {
   position: sticky;
-  top: 12vh;
+  top: calc(var(--ust-boy, 48px) + var(--bosluk-3));
+  width: 100%;
   aspect-ratio: 4 / 5;
+  /* Alçak ekranda alan kesilmesin, tamamı görünsün */
+  max-height: calc(100svh - var(--ust-boy, 48px) - var(--bosluk-3) * 2);
+  padding-bottom: var(--bosluk-5);   /* alttaki ad şeridinin yeri; motif kalan alanda ortalanır */
   background: var(--renk-saha);
   display: grid;
   place-items: center;
@@ -390,46 +424,94 @@ a {
 .motif-alt {
   position: absolute;
   inset: auto 0 0 0;
+  margin: 0;
   padding: var(--bosluk-2) var(--bosluk-3);
   background: var(--renk-kagit);
   color: var(--renk-metin);
   font-size: var(--tip-kucuk);
 }
 
-.masal-listesi { list-style: none; margin: 0; padding: 0; }
-.masal-satir { border: 0; }
-.masal-dugme {
-  width: 100%;
-  text-align: left;
+/* --- Listenin üstündeki özet satırı --- */
+.liste-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--bosluk-1) var(--bosluk-3);
+  padding: 0 var(--bosluk-2) var(--bosluk-2);
+  font-size: var(--tip-kucuk);
+  line-height: 1.4;
+  color: var(--renk-soluk);
+}
+.liste-ust p { margin: 0; }
+.liste-ust .okunan-sayisi { margin-left: auto; }
+.okunan-sayisi .okundu-isaret { vertical-align: -3px; margin-right: 4px; }
+.suzgec-temizle {
+  padding: 0;
   background: transparent;
   border: 0;
-  border-radius: var(--kose);
-  padding: var(--bosluk-2) var(--bosluk-2) var(--bosluk-2) 0;
-  color: var(--renk-metin);
-  font-size: var(--tip-ara);
-  line-height: 1.2;
+  color: var(--renk-vurgu);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
+}
+
+/* --- Masal satırı: elma, başlık ve altında etiketleri, sağda okuma süresi --- */
+.masal-listesi { list-style: none; margin: 0; padding: 0; }
+.masal-dugme {
+  width: 100%;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: var(--bosluk-2);
+  column-gap: var(--bosluk-2);
+  padding: 14px var(--bosluk-2);
+  text-align: left;
+  background: transparent;
+  color: var(--renk-metin);
+  border: 0;
+  border-radius: var(--kose);
+  font-size: var(--tip-kucuk);
+  line-height: 1.4;
+  cursor: pointer;
   transition: background var(--gecis);
 }
-.masal-dugme:hover { background: var(--renk-kagit); }
-.masal-dugme[aria-current="true"] { font-weight: 700; }
-.masal-dugme .satir-etiket {
-  font-size: var(--tip-kucuk);
-  color: var(--renk-hardal);
-  text-align: right;
+.masal-dugme:hover,
+.masal-dugme[aria-current="true"] { background: var(--renk-kagit); }
+.satir-baslik {
+  display: block;
+  font-size: var(--tip-ara);
+  line-height: 1.2;
+  text-decoration: underline transparent 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color var(--gecis);
 }
-/* Okunmuş masalın yanındaki dolu elma işareti */
-.okundu-isaret { width: 13px; height: 15px; vertical-align: -2px; margin-right: 6px; fill: var(--renk-vurgu); }
+.masal-dugme:hover .satir-baslik,
+.masal-dugme:focus-visible .satir-baslik { text-decoration-color: var(--renk-vurgu); }
+.masal-dugme[aria-current="true"] .satir-baslik { font-weight: 700; }
+.satir-etiket { display: block; margin-top: 4px; color: var(--renk-hardal); }
+.satir-sag { display: flex; gap: var(--bosluk-2); color: var(--renk-soluk); font-variant-numeric: tabular-nums; }
+.satir-oku {
+  color: var(--renk-vurgu);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.satir-motif { display: none; }     /* yalnızca dar ekranda, 11. bölüme bak */
 
-/* Seçili satırın altında açılan kısa tanıtım */
+/* Okunan masalın elması dolu, okunmayanınki boş */
+.okundu-isaret {
+  width: 16px;
+  height: 19px;
+  fill: none;
+  stroke: var(--renk-soluk);
+  stroke-width: 1.8;
+}
+.okundu-isaret.dolu { fill: var(--renk-vurgu); stroke: var(--renk-vurgu); }
+
+/* Açık masalın kısa tanıtımı */
 .satir-ozet {
-  margin: 0 0 var(--bosluk-2);
-  padding-right: var(--bosluk-3);
-  max-width: 40ch;
+  display: block;
+  margin-top: var(--bosluk-1);
+  max-width: 46ch;
   font-size: var(--tip-orta);
   line-height: 1.5;
   color: var(--renk-soluk);
@@ -451,13 +533,12 @@ a {
   top: 72px;
   align-self: start;
 }
-/* Masaüstünde uzun kenar menü, masal metninden bağımsız kaydırılır. */
+/* Masaüstünde uzun kenar menü kendi içinde kaydırılır; sonuna gelince sayfa kaymaya devam eder. */
 @media (min-width: 961px) {
   .ray {
     max-height: calc(100vh - 88px);
     max-height: calc(100dvh - 88px);
     overflow-y: auto;
-    overscroll-behavior-y: contain;
     padding-right: var(--bosluk-1);
   }
 }
@@ -823,7 +904,13 @@ a {
    11. TELEFON VE TABLET
    =========================================================================== */
 /* Telefonda açılan masal menüsü düğmesi — masaüstünde gizli */
-.menu-dugme { display: none; }
+.menu-sira { display: none; }
+
+/* Orta genişlikte uzun bağlantı adları iki satıra bölünmesin */
+@media (max-width: 1100px) {
+  .genis-ad { display: none; }
+  .dar-ad { display: inline; }
+}
 
 @media (max-width: 960px) {
   :root { --bosluk-7: 88px; --bosluk-6: 56px; }
@@ -841,24 +928,39 @@ a {
   /* Masallar bölümü tek kolon; motif üstte bant olur */
   .masallar-govde { grid-template-columns: 1fr; gap: var(--bosluk-4); }
 
-  /* Dar ekranda etiketler başlığın yanında değil altında dursun;
-     yan yana dururlarsa başlık üç dört satıra bölünüyor. */
-  .masal-dugme { grid-template-columns: 1fr; gap: 4px; }
-  .masal-dugme .satir-etiket { text-align: left; }
-  .motif-alan { position: relative; top: auto; aspect-ratio: 3 / 2; }
-  /* Kısa kutuda motif taşmasın: genişlik yerine yüksekliğe göre sığdır */
-  .motif-alan svg { width: auto; height: 58%; }
+  /* Büyük motif alanı listeyi aşağı itiyordu. Dar ekranda onun yerine
+     her satır kendi motifini küçük bir çini karesinde gösterir. */
+  .motif-alan { display: none; }
+  .araclar { margin-bottom: var(--bosluk-4); }
+  .liste-ust { padding-left: 0; padding-right: 0; }
+  .masal-dugme {
+    grid-template-columns: 64px 16px minmax(0, 1fr);
+    column-gap: var(--bosluk-1);
+    row-gap: 6px;
+    padding: 12px var(--bosluk-1) 12px 0;
+  }
+  .satir-motif {
+    display: block;
+    grid-row: 1 / 3;
+    align-self: start;
+    width: 56px;
+    height: 56px;
+    padding: 7px;
+    background: var(--renk-saha);
+    color: var(--renk-saha-yazi);
+  }
+  .satir-ad { grid-column: 2 / 4; grid-row: 1; }
+  .masal-dugme .okundu-isaret { grid-column: 2; grid-row: 2; align-self: center; }
+  .satir-sag { grid-column: 3; grid-row: 2; align-items: center; }
 
   /* Okuma bölümü tek kolon; ray açılır menüye döner.
      minmax(0,1fr): sütun içeriğin en dar hâlinden daha geniş olmaya zorlanmasın. */
   .okuma { grid-template-columns: minmax(0, 1fr); gap: var(--bosluk-4); }
   .ray { position: static; }
+  .menu-sira { display: grid; grid-template-columns: 1fr 1fr; gap: var(--bosluk-1); }
   .menu-dugme {
-    display: block;
-    width: 100%;
     text-align: left;
-    padding: 14px var(--bosluk-2);
-    margin-bottom: var(--bosluk-2);
+    padding: 14px 12px;
     background: var(--renk-zemin);
     color: var(--renk-metin);
     border: 2px solid var(--renk-metin);
@@ -866,12 +968,16 @@ a {
     font-size: var(--tip-orta);
     cursor: pointer;
   }
-  .ray-liste[data-acik="hayir"] { display: none; }
+  .menu-dugme[aria-expanded="true"] { background: var(--renk-metin); color: var(--renk-zemin); }
+  .ray-liste, .ayar-alani { margin: var(--bosluk-3) 0 0; }
+  .ray-liste[data-acik="hayir"],
+  .ayar-alani[data-acik="hayir"] { display: none; }
   .ray h2 { display: none; }         /* başlık yerine düğme konuşuyor */
 
-  /* Üst çubuk: gezinme bağlantıları gizlenir, elmalar kalır */
-  .ust { grid-template-columns: 1fr auto; }
-  .ust-gezinme { display: none; }
+  /* Üst çubuk iki sıra olur: üstte ad ve elmalar, altta kısa adlı bağlantılar */
+  .ust { grid-template-columns: 1fr auto; row-gap: 0; padding-bottom: 0; }
+  .ust-gezinme { grid-column: 1 / -1; justify-self: stretch; justify-content: space-between; }
+  .ust-gezinme a { padding: 8px 0 10px; }
 
   .gezinme { grid-template-columns: 1fr; }
   .doku { grid-template-columns: minmax(0, 1fr); gap: var(--bosluk-4); }
@@ -890,6 +996,10 @@ a {
     width: 100%;
     max-height: 50vh;
   }
+  /* Dönüş bağlantısı telefonda yalnızca ok olur, listeyi kapatmaz.
+     Yazısı ekran okuyucu için yerinde durur. */
+  .yukari { width: 44px; height: 44px; padding: 0; overflow: hidden; white-space: nowrap; text-indent: 60px; }
+  .yukari span { position: absolute; inset: 0; text-indent: 0; text-align: center; font-size: var(--tip-ara); line-height: 38px; }
   /* Motif adları dikey yazılır ki sekiz sütun yan yana sığsın */
   .doku-tablo thead td { width: 31%; }
   .doku-gruplar th { font-size: var(--tip-kucuk); }
