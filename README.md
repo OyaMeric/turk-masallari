@@ -4,6 +4,8 @@ On Türk halk masalını, kaynaklarıyla birlikte, okumak için tek sayfada topl
 sayfası. Programlamaya Giriş dersi vize ödevi olarak başladı, final projesinde metin analizi ve
 TDK sözlüğü bağlantısıyla genişledi.
 
+**Site:** https://oyameric.github.io/turk-masallari/
+
 **Vize videosu:** https://www.youtube.com/watch?v=QUA7ZG3FlRw
 
 ---
