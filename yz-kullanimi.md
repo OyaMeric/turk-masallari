@@ -86,7 +86,7 @@ Her dosyada: görselin sayfadaki yeri, SVG kimliği, tasarım prompt'u, geometri
 
 | Araç | Sürüm / model | Ne için |
 | --- | --- | --- |
-| Claude Code (Anthropic) | Opus 5.6 | `analiz/masal_analizi.ipynb` notebook'unun kodu, grafik tasarımları, sözlük kelimelerinin ilk seçimi ve kısa açıklamaları; sitedeki sözlük, masal sonu ve motif haritası bölümlerinin kodu, tasarımı ve metinleri; belge güncellemeleri |
+| Claude Code (Anthropic) | Opus 5.6 | `analiz/masal_analizi.ipynb` notebook'unun kodu, grafik tasarımları, sözlük kelimelerinin ilk seçimi ve kısa açıklamaları; sitedeki sözlük, masal sonu ve motif haritası bölümlerinin kodu, tasarımı ve metinleri; açılış halısının çizimi, masal listesinin ve genel kullanımın yeniden düzenlenmesi; belge güncellemeleri |
 
 Kelime anlamları TDK sözlüğünden gelir. Masal metinlerine dokunulmadı.
 
