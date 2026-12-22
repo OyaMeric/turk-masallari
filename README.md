@@ -1,9 +1,10 @@
 # Türk Masalları Derlemesi
 
 On Türk halk masalını, kaynaklarıyla birlikte, okumak için tek sayfada toplayan bir web
-sayfası. Programlamaya Giriş dersi vize ödevi.
+sayfası. Programlamaya Giriş dersi vize ödevi olarak başladı, final projesinde metin analizi ve
+TDK sözlüğü bağlantısıyla genişledi.
 
-**Video:** https://www.youtube.com/watch?v=QUA7ZG3FlRw
+**Vize videosu:** https://www.youtube.com/watch?v=QUA7ZG3FlRw
 
 ---
 
@@ -11,8 +12,9 @@ sayfası. Programlamaya Giriş dersi vize ödevi.
 
 `index.html` dosyasına **çift tıkla**. Tarayıcıda açılır.
 
-Sunucu, kurulum, internet bağlantısı gerekmez. Sayfa tamamen çevrimdışı çalışır: dışarıdan
-yüklenen font, kütüphane, görsel ya da CDN yok.
+Sunucu ya da kurulum gerekmez. Masallar internetsiz okunur: dışarıdan yüklenen font, kütüphane,
+görsel ya da CDN yok. İnternet yalnızca sözlük kelimelerinin anlamını TDK'dan getirmek için
+gerekir; bağlantı yoksa sitenin kendi kısa açıklaması görünür.
 
 ---
 
@@ -30,10 +32,30 @@ yüklenen font, kütüphane, görsel ya da CDN yok.
   vermezse sayfa yine çalışır.
 - **Okuma ilerlemesi** — Sayfanın üstünde üç elma. Okudukça sırayla dolar; masal bitince
   üçüncüsü dolar ve masal listede "okundu" olarak işaretlenir.
+- **Masal Sözlüğü** — Eski ve yöresel kelimelerin altı noktalıdır. Tıklanınca kısa bir açıklama
+  ve TDK Güncel Türkçe Sözlük'teki anlamı açılır.
+- **Masal sonu** — Masalın kelime bulutu, onu ötekilerden ayıran kelimeler ve kelimeleri en çok
+  benzeyen masal.
+- **Masalların dokusu** — On masalda sekiz ortak motifin ne sıklıkla geçtiğini gösteren harita.
 - **Duyarlı tasarım** — Masaüstünde iki sütun (kenar menü + okuma alanı), telefonda tek
   sütun ve açılır menü. 360px genişlikte yatay kaydırma yok.
 - **Erişilebilirlik** — `lang="tr"`, anlamlı HTML etiketleri, klavye ile tam gezinme,
   görünür odak halkası, `aria-*` etiketleri, `prefers-reduced-motion` desteği.
+
+---
+
+## Metin analizi (Google Colab)
+
+Sözlük kelimeleri, kelime bulutları, anahtar kelimeler, benzer masallar ve motif haritası
+[`analiz/masal_analizi.ipynb`](analiz/masal_analizi.ipynb) notebook'undan gelir. Notebook sonuçları
+`analiz.js` dosyasına yazar, site bu dosyayı okur. Grafikler `analiz/ciktilar/` klasöründedir.
+
+## API: TDK sözlüğü
+
+Bir sözlük kelimesine tıklanınca site `https://sozluk.gov.tr/gts?ara=kelime` adresine istek atar.
+Gelen JSON'dan masala uyan anlam seçilip karta yazılır, sonuç tarayıcıda saklanır. Bu adresin
+herkese açık resmî bir belgesi yok ve bazen yavaş cevap veriyor; bu yüzden her kelimenin bir kısa
+açıklaması da var.
 
 ---
 
@@ -77,7 +99,7 @@ etiketler: dev, kızlar, akıl
 Masal metni burada...
 ```
 
-`derle.py` betiği bu dosyaları okur ve `index.html` içindeki `MASALLAR` dizisini üretir.
+`derle.py` betiği bu dosyaları okur ve `script.js` başındaki `MASALLAR` dizisini üretir.
 Metin JSON olarak kaçışlanır; hiçbir kelimesi değişmez. Paragraflar boş satırla ayrılır,
 paragraf içindeki satır sonları da korunur (masallardaki karşılıklı konuşmalar alt alta
 yazılmış). Her masalın altında sayfada kaynak künyesi görünür.
@@ -104,6 +126,8 @@ Kaynakların tam listesi ve lisans bilgileri: [`kaynaklar.md`](kaynaklar.md)
 ├── index.html              # HTML sayfa yapısı
 ├── style.css               # Harici CSS dosyası
 ├── script.js               # Harici JavaScript dosyası
+├── analiz.js               # Colab analizinin sonuçları (notebook üretir)
+├── analiz/                 # Colab notebook'u ve grafikler
 ├── masallar/               # masal metinleri (10 dosya, künyeli)
 ├── gorsel-promptlari/      # sayfadaki her görselin tasarım yönergesi
 ├── README.md               # bu dosya
@@ -142,7 +166,7 @@ Vize projesindeki tek HTML dosyasında yer alan CSS ve JavaScript kodları, hari
 
 ### Çalıştırma
 
-`index.html`, `style.css` ve `script.js` aynı klasörde tutulmalıdır. Projeyi çalıştırmak için `index.html` dosyasını tarayıcıda açmak yeterlidir. Ek kurulum gerektirmez.
+`index.html`, `style.css`, `analiz.js` ve `script.js` aynı klasörde tutulmalıdır. Projeyi çalıştırmak için `index.html` dosyasını tarayıcıda açmak yeterlidir. Ek kurulum gerektirmez.
 
 ### Yapılan Değişiklik
 

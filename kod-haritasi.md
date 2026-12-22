@@ -1,7 +1,8 @@
 # Kod Haritası
 
-Sunumda "burada ne oluyor?" sorusunun cevabı. `index.html` tek dosya; içinde üç kısım var:
-HTML yapısı, `<style>` içindeki CSS ve `<script>` içindeki JavaScript. Her kısım numaralı
+Sunumda "burada ne oluyor?" sorusunun cevabı. Sayfa dört dosyadan oluşur:
+`index.html` (yapı), `style.css` (görünüm), `script.js` (davranış) ve `analiz.js` (Colab analizinin
+sonuçları). CSS ve JavaScript numaralı
 yorum satırlarıyla bölünmüş.
 
 ---
@@ -17,6 +18,7 @@ yorum satırlarıyla bölünmüş.
 | 5 | `KİLİM ŞERİDİ` | Bölümleri ayıran desenli şerit. |
 | 6 | `MASALLAR BÖLÜMÜ` | Arama kutusu, etiket düğmeleri ve masal listesi. Solda yerinde duran motif alanı. |
 | 7 | `OKUMA BÖLÜMÜ` | Solda kenar menü (ray) + okuma ayarları, sağda masal metni. Metin sütunu `--metin-olcu` ile 66 karakterde tutulur. |
+| 7b | `MASALLARIN DOKUSU` | Çini mavisi zeminde motif haritası. Baklavanın boyu `--boy` değişkeninden gelir. Sözlük kelimesi, anlam kartı ve kelime bulutu stilleri 7. bölümün sonunda. |
 | 8 | `DERLEME NOTU` | Ortada duran dar mektup kolonu. |
 | 9 | `ALT SATIR` | Üç sütunlu tek satırlık alt bilgi. |
 | 10 | `GİRİŞ HAREKETİ` | `.beliren` sınıfı: parçalar başta saydam ve 20px aşağıda; `.gorundu` eklenince yerine oturur. |
@@ -35,7 +37,7 @@ yorum satırlarıyla bölünmüş.
 | 5 | `SÜZME` | Arama ve etiket birlikte çalışır. Bir masal, hem etikete uyuyorsa hem de aranan kelime başlığında ya da metninde geçiyorsa listede kalır. |
 | 6 | `MASAL LİSTESİ` | Listeyi sıfırdan çizer. Okunmuş masalların önüne dolu elma koyar, açık masalın altında kısa tanıtım gösterir, sonuç sayısını `aria-live` ile duyurur. |
 | 7 | `ETİKET SÜZGECİ` | Etiketler veriden toplanır; elle liste tutulmaz. Her etiketin kaç masalda geçtiği sayılır, çok geçenler başa alınır. Otuz bir etiket olduğu için başta yalnızca ilk on gösterilir, "N etiket daha" düğmesi kalanı açar. |
-| 8 | `MASAL AÇMA` | Seçilen masalı okuma alanına yazar. Her paragraf kendi `<p>`'si olur; paragraf içindeki satır sonları CSS'teki `white-space: pre-line` sayesinde kaynaktaki gibi görünür. Arama varsa `paragrafCiz()` eşleşmeleri `<mark>` ile işaretler — **`innerHTML` kullanılmaz**, parçalar metin düğümü olarak eklenir. |
+| 8 | `MASAL AÇMA` | Seçilen masalı okuma alanına yazar. Her paragraf kendi `<p>`'si olur; paragraf içindeki satır sonları CSS'teki `white-space: pre-line` sayesinde kaynaktaki gibi görünür. `paragrafCiz()` sözlük kelimelerini düğme yapar, arama eşleşmelerini `<mark>` ile işaretler — **`innerHTML` kullanılmaz**, parçalar metin düğümü olarak eklenir. |
 | 9 | `MOTİF DEĞİŞTİRME` | On motif SVG içinde üst üste durur; fonksiyon yalnızca `acik` sınıfını taşır, geçişi CSS yapar. |
 | 10 | `ÖNCEKİ / SONRAKİ` | Düğmelerin yazısını ve `disabled` durumunu günceller, tıklamaları bağlar. Listenin başında ve sonunda düğmeler kapanır. |
 | 11 | `KENAR MENÜ` | Okuma bölümündeki ray listesini çizer; açık masalı `aria-current` ile işaretler. |
@@ -45,7 +47,21 @@ yorum satırlarıyla bölünmüş.
 | 15 | `TELEFONDA AÇILIR MENÜ` | 960px altında masal listesi kapalı başlar; düğme `aria-expanded` ile açıp kapatır. |
 | 16 | `GİRİŞ HAREKETİ` | `IntersectionObserver` ile bölüm parçaları ekrana girdikçe sırayla belirir. Tarayıcı desteklemezse hepsi doğrudan görünür. |
 | 17 | `BAŞA DÖN` | Alt satırdaki bağlantı sayfanın başına kaydırır. |
-| 18 | `BAŞLAT` | Yukarıdakileri sırayla çağırır: ayarları yükle → uygula → düğmeleri bağla → listeleri çiz → ilk masalı aç → kaydırmayı dinle. |
+| 18 | `MASAL SÖZLÜĞÜ` | `sozlukEslesmeleri()` her sözlük kelimesini masalda ilk geçtiği yerde bulur. Tıklanınca `tdkdanGetir()` TDK'ya `fetch` ile sorar, `tdkAlaniniDoldur()` cevabı karta yazar. |
+| 19 | `MASAL SONU` | Kelime bulutunu, ayırt eden kelimeleri ve benzer masal düğmesini `analiz.js` verisinden çizer. |
+| 20 | `MOTİF HARİTASI` | On masal ve sekiz motiften oluşan tabloyu çizer. Baklavanın alanı orana göre büyür, bu yüzden boyu karekökle hesaplanır. |
+| 21 | `BAŞLAT` | Yukarıdakileri sırayla çağırır: ayarları yükle → uygula → düğmeleri bağla → haritayı ve listeleri çiz → ilk masalı aç → kaydırmayı dinle. |
+
+---
+
+## API isteği adım adım
+
+1. Okur altı noktalı kelimeye tıklar. Kart hemen açılır ve kısa açıklama görünür.
+2. Kelime daha önce sorulduysa saklanan cevap kullanılır, TDK'ya yeniden gidilmez.
+3. Sorulmadıysa `fetch` ile istek atılır. 20 saniyede cevap gelmezse istek iptal edilir.
+4. Gelen JSON'daki anlamlar listeye çevrilir. TDK'nın ilk anlamı masala uymayabilir (Öksüz Kız'daki
+   "yazı" ova demek), bu yüzden doğru anlamın sırası `analiz.js` içinde durur.
+5. İnternet yoksa ya da kelime TDK'da yoksa kart bunu açıkça söyler.
 
 ---
 

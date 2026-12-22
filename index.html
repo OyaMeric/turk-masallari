@@ -231,6 +231,7 @@
   <nav class="ust-gezinme" aria-label="Sayfa içi gezinme">
     <a href="#masallar">Masallar</a>
     <a href="#okuma">Okuma</a>
+    <a href="#doku">Masalların dokusu</a>
     <a href="#derleme">Bu derleme üzerine</a>
   </nav>
 </header>
@@ -356,6 +357,18 @@
         <span class="yer-durumu" id="yer-durumu" role="status" aria-live="polite">Bu masalda kayıtlı yer yok.</span>
       </div>
       <div class="masal-metin" id="masal-metin"></div>
+
+      <!-- Masal sonu: Colab analizinden gelen kelimeler ve benzer masal -->
+      <section class="masal-sonu" aria-labelledby="masal-sonu-baslik">
+        <h3 id="masal-sonu-baslik">Bu masalın kelimeleri</h3>
+        <ul class="bulut" id="bulut" aria-label="Masalda en çok geçen kelimeler"></ul>
+        <p class="ayirt-eden" id="ayirt-eden"></p>
+        <button type="button" class="benzer" id="benzer-dugme">
+          <span class="yon">Kelimeleri en çok buna benzeyen masal</span>
+          <span id="benzer-ad">—</span>
+        </button>
+      </section>
+
       <p class="kaynak-kunye" id="masal-kaynak"></p>
     </article>
 
@@ -366,13 +379,33 @@
   </main>
 </section>
 
-<!-- Kilim şeridi: okumayı derleme notundan ayırır -->
+<!-- ===========================================================================
+     4. MASALLARIN DOKUSU — motif haritası
+     =========================================================================== -->
+<section class="doku" id="doku" aria-labelledby="doku-baslik">
+  <div class="doku-anlatim">
+    <h2 id="doku-baslik">Masalların dokusu</h2>
+    <p>
+      On masal, sekiz ortak motif. Baklava büyüdükçe motif o masalda daha sık geçiyor.
+      Sayılar her 1.000 kelimede kaç kez geçtiğini gösterir; uzun masallar bu yüzden öne geçmez.
+    </p>
+    <p>
+      Padişah on masalın yedisinde var. Dev en çok Mitişik Kız'da karşımıza çıkıyor.
+      Sekiz motifin hepsini taşıyan tek masal Kırkıncı Oda.
+    </p>
+  </div>
+  <table class="doku-tablo" id="doku-tablo">
+    <caption class="gizli-metin">Motiflerin her 1.000 kelimede geçiş sayısı</caption>
+  </table>
+</section>
+
+<!-- Kilim şeridi: dokuyu derleme notundan ayırır -->
 <svg class="kilim" viewBox="0 0 480 34" preserveAspectRatio="none" aria-hidden="true">
   <rect width="480" height="34" fill="url(#kilim-deseni)"/>
 </svg>
 
 <!-- ===========================================================================
-     4. BU DERLEME ÜZERİNE
+     5. BU DERLEME ÜZERİNE
      =========================================================================== -->
 <section class="derleme" id="derleme" aria-labelledby="derleme-baslik">
   <div class="mektup beliren">
@@ -395,7 +428,8 @@
     <p>
       Sayfanın kendisi sıfırdan yazıldı: hazır şablon, hazır tema, dışarıdan yüklenen font
       ya da görsel yok. Kilim şeridi, çini yıldızı ve her masalın kendi motifi bu dosyanın
-      içinde, elle çizilmiş SVG olarak duruyor. Sayfa internet bağlantısı olmadan açılır.
+      içinde, elle çizilmiş SVG olarak duruyor. Masallar internet bağlantısı olmadan okunur;
+      bağlantı yalnızca sözlükteki kelimelerin anlamını TDK'dan getirmek için gerekir.
     </p>
 
     <p>
@@ -424,6 +458,15 @@
   <span class="sag">2026 · ders ödevi</span>
 </footer>
 
+<!-- Sözlük kartı: metinde altı noktalı bir kelimeye tıklanınca açılır -->
+<div class="anlam-karti" id="anlam-karti" role="dialog" aria-labelledby="anlam-kelime" hidden>
+  <button type="button" class="anlam-kapat" id="anlam-kapat">Kapat</button>
+  <h3 id="anlam-kelime" tabindex="-1"></h3>
+  <p class="anlam-kisa" id="anlam-kisa"></p>
+  <div class="anlam-tdk" id="anlam-tdk" aria-live="polite"></div>
+</div>
+
+<script src="analiz.js"></script>
 <script src="script.js"></script>
 
 </body>

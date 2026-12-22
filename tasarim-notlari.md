@@ -1,6 +1,6 @@
 # Tasarım Notları
 
-Bu dosya `index.html` sayfasındaki tasarım kararlarının gerekçesini anlatır. Sunumda
+Bu dosya sitedeki tasarım kararlarının gerekçesini anlatır. Sunumda
 "neden böyle yaptın?" sorusunun cevabı burada.
 
 ---
@@ -54,6 +54,7 @@ panele dönüşür. 360px'te yatay kaydırma yok.
 | Açılış | Bu derleme okumak için yapıldı | Başlık, tek cümle, "İlk masalı aç" düğmesi |
 | Masallar | On masal, on ayrı tema | Etiketli liste, arama, etikete göre süzme |
 | Okuma | Burada okunur, ayarları sende | Masal metni, A−/A+, satır aralığı, üç tema, üç elma |
+| Masalların dokusu | On masal aynı motiflerle dokunmuş | Sekiz motifin on masaldaki sıklık haritası |
 | Bu derleme üzerine | Metinler kaynaklardan geldi, uydurulmadı | Derleyen notu + her masalın altında kaynak künyesi |
 | Alt satır | — | Tek sessiz satır |
 
@@ -194,7 +195,7 @@ masallar/02-husnu-yusuf.md
 ```
 
 Her dosyanın başında künye var (`baslik`, `kaynak`, `etiketler`), altında masalın kendisi.
-`derle.py` betiği bu dosyaları okur ve `index.html` içindeki `MASALLAR` dizisini üretir;
+`derle.py` betiği bu dosyaları okur ve `script.js` başındaki `MASALLAR` dizisini üretir;
 metin JSON olarak kaçışlanır, **hiçbir kelimesi değişmez**. Her masalın altında sayfada
 kaynak künyesi görünür.
 
@@ -224,3 +225,17 @@ Renk ve yazı tipi için de iki seçenek elendi:
 Bir kural da uygulanamadı: "sayfada en az dört gerçek fotoğraf bulunsun". Harici görsel
 yasağı daha önce geldiği için, yerine aynı çizim dilinde elle çizilmiş SVG motifler
 kullanıldı.
+
+---
+
+## 10. Final eklemeleri: neden gerekli, siteye ne katıyor
+
+| Ekleme | Neden gerekli | Tasarıma nasıl uyuyor |
+| --- | --- | --- |
+| Masal Sözlüğü | "Tuturuk", "pisik", "terek" gibi kelimeler okuru durduruyor. Okur sayfadan çıkmadan anlamı görüyor. | Kelimenin altında yalnızca noktalı çizgi var, metin sakin kalıyor. Her kelime masalda ilk geçtiği yerde işaretlenir. Kart, motif alanlarıyla aynı çini mavisi. |
+| Kelime bulutu ve ayıran kelimeler | Masal bitince neyin etrafında döndüğünü bir bakışta gösteriyor. | Resim değil, sayfanın kendi yazı tipiyle dizilmiş metin. Üç okuma modunda da çalışıyor. |
+| Benzer masal | Okura sıradaki masal için bir sebep veriyor. | Önceki/sonraki masal düğmeleriyle aynı biçimde. |
+| Masalların dokusu | On masalın ortak motiflerini yan yana gösteriyor. | Çubuk grafik yerine kilimdeki baklava kullanıldı; büyüklük sıklığı gösteriyor. |
+
+Harita tek renk: anlamı renk değil büyüklük ve sayı taşıyor, böylece renkleri ayırt edemeyen okur da
+okuyabiliyor.

@@ -781,6 +781,7 @@ function masalAc(indeks, kaydir) {
   durum.acikIndeks = indeks;
   const masal = MASALLAR[indeks];
 
+  anlamKartiniKapat(false);
   bul("#masal-baslik").textContent = masal.baslik;
 
   // Etiketler
@@ -791,13 +792,15 @@ function masalAc(indeks, kaydir) {
   // Metin: her paragraf kendi <p>'si olur
   const metinAlani = bul("#masal-metin");
   metinAlani.textContent = "";
+  // Sözlük kelimesi masalda yalnızca ilk geçtiği yerde işaretlenir; metin altı çizili dolmasın
+  const kalanMaddeler = ANALIZ.sozluk.filter(m => m.masallar.includes(masal.id));
   masal.metin.forEach(paragraf => {
     if (paragraf === "[METİN EKLENECEK]") {
       const uyari = yeni("p", "[METİN EKLENECEK] — bu masalın metni masallar/" + masal.id + ".md dosyasına eklenecek.");
       uyari.className = "metin-yok";
       metinAlani.appendChild(uyari);
     } else {
-      metinAlani.appendChild(paragrafCiz(paragraf));
+      metinAlani.appendChild(paragrafCiz(paragraf, kalanMaddeler));
     }
   });
 
@@ -805,6 +808,8 @@ function masalAc(indeks, kaydir) {
   bul("#masal-kaynak").textContent = masal.kaynak
     ? "Kaynak: " + masal.kaynak
     : "Kaynak künyesi henüz girilmedi.";
+
+  masalSonunuCiz(masal);
 
   yerIsaretiDurumunuGuncelle();
   motifiDegistir(indeks);
@@ -833,31 +838,57 @@ function masalAc(indeks, kaydir) {
   }
 }
 
-/* Bir paragrafı <p> olarak çizer; arama varsa eşleşmeleri <mark> ile vurgular.
-   innerHTML kullanılmaz, parçalar metin düğümü olarak eklenir. */
-function paragrafCiz(paragraf) {
+/* Bir paragrafı <p> olarak çizer. Sözlük kelimeleri düğme, arama eşleşmeleri
+   <mark> olur. innerHTML kullanılmaz, parçalar metin düğümü olarak eklenir. */
+function paragrafCiz(paragraf, kalanMaddeler) {
   const p = yeni("p");
-
-  if (!durum.arama) {
-    p.textContent = paragraf;
-    return p;
-  }
-
-  const aranan = kucuk(durum.arama);
-  const kucukParagraf = kucuk(paragraf);
+  const eslesmeler = aramaEslesmeleri(paragraf);
   let yer = 0;
 
-  while (true) {
-    const bulunan = kucukParagraf.indexOf(aranan, yer);
-    if (bulunan === -1) {
-      p.appendChild(document.createTextNode(paragraf.slice(yer)));
-      break;
-    }
-    p.appendChild(document.createTextNode(paragraf.slice(yer, bulunan)));
-    p.appendChild(yeni("mark", paragraf.slice(bulunan, bulunan + aranan.length)));
-    yer = bulunan + aranan.length;
-  }
+  sozlukEslesmeleri(paragraf, kalanMaddeler).forEach(bulunan => {
+    parcaEkle(p, paragraf, yer, bulunan.bas, eslesmeler);
+
+    const dugme = yeni("button");
+    dugme.type = "button";
+    dugme.className = "sozluk-kelime";
+    dugme.setAttribute("aria-haspopup", "dialog");
+    parcaEkle(dugme, paragraf, bulunan.bas, bulunan.son, eslesmeler);
+    dugme.addEventListener("click", () => anlamKartiniAc(bulunan.madde, dugme));
+    p.appendChild(dugme);
+
+    yer = bulunan.son;
+  });
+
+  parcaEkle(p, paragraf, yer, paragraf.length, eslesmeler);
   return p;
+}
+
+/* Aranan yazının paragrafta geçtiği yerler */
+function aramaEslesmeleri(paragraf) {
+  const yerler = [];
+  if (!durum.arama) return yerler;
+  const aranan = kucuk(durum.arama);
+  const kucukParagraf = kucuk(paragraf);
+  let bas = kucukParagraf.indexOf(aranan);
+  while (bas !== -1) {
+    yerler.push({ bas, son: bas + aranan.length });
+    bas = kucukParagraf.indexOf(aranan, bas + aranan.length);
+  }
+  return yerler;
+}
+
+/* Metnin [bas, son) aralığını ekler; arama eşleşmesine denk gelen kısmı işaretler */
+function parcaEkle(kap, metin, bas, son, eslesmeler) {
+  let yer = bas;
+  eslesmeler.forEach(e => {
+    const eBas = Math.max(e.bas, yer);
+    const eSon = Math.min(e.son, son);
+    if (eBas >= eSon) return;
+    kap.appendChild(document.createTextNode(metin.slice(yer, eBas)));
+    kap.appendChild(yeni("mark", metin.slice(eBas, eSon)));
+    yer = eSon;
+  });
+  if (yer < son) kap.appendChild(document.createTextNode(metin.slice(yer, son)));
 }
 
 /* ===========================================================================
@@ -1105,7 +1136,254 @@ function basaDonBagla() {
 }
 
 /* ===========================================================================
-   18. BAŞLAT
+   18. MASAL SÖZLÜĞÜ
+   Hangi kelimelerin açıklanacağını Colab analizi belirler (analiz.js).
+   Anlamlar, kelimeye tıklanınca TDK sözlüğünden çekilir.
+   =========================================================================== */
+const TDK_ADRESI = "https://sozluk.gov.tr/gts?ara=";
+const TDK_BEKLEME = 20000;           // ms; TDK bazen 10 saniyeyi geçebiliyor
+const TDK_ANAHTARI = "turk-masallari-tdk";
+const tdkBellegi = Object.create(null);   // aynı kelime ikinci kez sorulmasın
+let kartiAcan = null;                     // kart kapanınca odağın döneceği kelime
+
+/* Paragrafta henüz işaretlenmemiş sözlük kelimelerinin yerleri.
+   Bulunan madde listeden çıkarılır, sonraki paragraflarda aranmaz. */
+function sozlukEslesmeleri(paragraf, kalanMaddeler) {
+  const yerler = [];
+  for (const kelime of paragraf.matchAll(/\p{L}+/gu)) {
+    const sira = kalanMaddeler.findIndex(m => m.bicimler.includes(kucuk(kelime[0])));
+    if (sira === -1) continue;
+    const [madde] = kalanMaddeler.splice(sira, 1);
+    yerler.push({ bas: kelime.index, son: kelime.index + kelime[0].length, madde });
+  }
+  return yerler;
+}
+
+/* TDK'dan bir kelimenin anlamlarını getirir: ["anlam", ...]. Bulunamazsa boş dizi. */
+async function tdkdanGetir(kelime) {
+  if (tdkBellegi[kelime]) return tdkBellegi[kelime];
+
+  const iptal = new AbortController();
+  const sayac = window.setTimeout(() => iptal.abort(), TDK_BEKLEME);
+  try {
+    const cevap = await fetch(TDK_ADRESI + encodeURIComponent(kelime), { signal: iptal.signal });
+    if (!cevap.ok) throw new Error("TDK cevabı: " + cevap.status);
+    const veri = await cevap.json();
+
+    // Kelime yoksa dizi yerine { error: ... } gelir
+    const anlamlar = Array.isArray(veri)
+      ? veri.flatMap(madde => madde.anlamlarListe || []).map(a => a.anlam.replace(/^►\s*/, ""))
+      : [];
+    tdkBellegi[kelime] = anlamlar;
+    tdkBelleginiKaydet();
+    return anlamlar;
+  } finally {
+    window.clearTimeout(sayac);
+  }
+}
+
+function tdkBelleginiKaydet() {
+  try {
+    localStorage.setItem(TDK_ANAHTARI, JSON.stringify(tdkBellegi));
+  } catch (hata) {
+    /* Saklama kapalıysa anlamlar yalnızca bu oturumda tutulur. */
+  }
+}
+
+function tdkBelleginiYukle() {
+  try {
+    const kayit = JSON.parse(localStorage.getItem(TDK_ANAHTARI) || "{}");
+    ANALIZ.sozluk.forEach(m => {
+      if (Array.isArray(kayit[m.kelime]) && kayit[m.kelime].every(a => typeof a === "string")) {
+        tdkBellegi[m.kelime] = kayit[m.kelime];
+      }
+    });
+  } catch (hata) {
+    /* Bozuk kayıt varsa anlamlar yeniden sorulur. */
+  }
+}
+
+function anlamKartiniAc(madde, dugme) {
+  if (kartiAcan === dugme) { anlamKartiniKapat(true); return; }
+  anlamKartiniKapat(false);
+  kartiAcan = dugme;
+  dugme.classList.add("acik");
+
+  bul("#anlam-kelime").textContent = madde.kelime;
+  bul("#anlam-kisa").textContent = madde.kisaAciklama;
+  bul("#anlam-karti").hidden = false;
+  tdkAlaniniDoldur(madde, dugme);
+  bul("#anlam-kelime").focus({ preventScroll: true });
+}
+
+async function tdkAlaniniDoldur(madde, dugme) {
+  const alan = bul("#anlam-tdk");
+  alan.textContent = "";
+  alan.appendChild(yeni("p", "TDK sözlüğüne bakılıyor…"));
+  kartiYerlestir();
+
+  let anlamlar = null;
+  try {
+    anlamlar = await tdkdanGetir(madde.kelime);
+  } catch (hata) {
+    /* İnternet yok ya da TDK cevap vermedi: aşağıda söylenir. */
+  }
+  if (kartiAcan !== dugme) return;    // bu arada başka kelime açıldı
+
+  alan.textContent = "";
+  if (anlamlar === null) {
+    alan.appendChild(yeni("p", "TDK sözlüğüne şu an ulaşılamıyor. Yukarıdaki kısa açıklama sitenin kendi notu."));
+    const tekrar = yeni("button", "Yeniden dene");
+    tekrar.type = "button";
+    tekrar.className = "anlam-tekrar";
+    tekrar.addEventListener("click", () => {
+      bul("#anlam-kelime").focus({ preventScroll: true });   // düğme silinecek
+      tdkAlaniniDoldur(madde, dugme);
+    });
+    alan.appendChild(tekrar);
+  } else if (anlamlar.length === 0) {
+    alan.appendChild(yeni("p", "Bu kelime TDK sözlüğünde yok. Yukarıdaki kısa açıklama sitenin kendi notu."));
+  } else {
+    // TDK çok anlam verebilir; masaldaki anlamın sırası analizde seçildi
+    const sira = madde.tdkAnlamSirasi <= anlamlar.length ? madde.tdkAnlamSirasi - 1 : 0;
+    alan.appendChild(yeni("p", "TDK Güncel Türkçe Sözlük"));
+    const anlam = yeni("p", anlamlar[sira]);
+    anlam.className = "anlam-metin";
+    alan.appendChild(anlam);
+
+    const digerleri = anlamlar.filter((_, i) => i !== sira);
+    if (digerleri.length > 0) {
+      const kutu = yeni("details");
+      kutu.appendChild(yeni("summary", "Öteki anlamları (" + digerleri.length + ")"));
+      const liste = yeni("ul");
+      digerleri.forEach(a => liste.appendChild(yeni("li", a)));
+      kutu.appendChild(liste);
+      kutu.addEventListener("toggle", kartiYerlestir);
+      alan.appendChild(kutu);
+    }
+  }
+  kartiYerlestir();
+}
+
+/* Kartı kelimenin altına koyar; altta yer yoksa üstüne. Telefonda yeri CSS belirler. */
+function kartiYerlestir() {
+  const kart = bul("#anlam-karti");
+  if (kart.hidden || !kartiAcan) return;
+  const kelime = kartiAcan.getBoundingClientRect();
+  const ekran = document.documentElement.clientWidth;
+  const sol = Math.max(16, Math.min(kelime.left, ekran - kart.offsetWidth - 16));
+  const altaSigar = kelime.bottom + 10 + kart.offsetHeight <= window.innerHeight;
+  const ustteYer = kelime.top - 10 - kart.offsetHeight;
+  const ustBoyu = bul(".ust").getBoundingClientRect().height;
+  const ust = altaSigar || ustteYer < ustBoyu ? kelime.bottom + 10 : ustteYer;
+  kart.style.left = sol + window.scrollX + "px";
+  kart.style.top = ust + window.scrollY + "px";
+}
+
+function anlamKartiniKapat(odagiGeriVer) {
+  if (!kartiAcan) return;
+  const kelime = kartiAcan;
+  kartiAcan = null;
+  kelime.classList.remove("acik");
+  bul("#anlam-karti").hidden = true;
+  if (odagiGeriVer) kelime.focus({ preventScroll: true });
+}
+
+function sozluguBagla() {
+  tdkBelleginiYukle();
+  bul("#anlam-kapat").addEventListener("click", () => anlamKartiniKapat(true));
+  document.addEventListener("keydown", olay => {
+    if (olay.key === "Escape") anlamKartiniKapat(true);
+  });
+  document.addEventListener("click", olay => {
+    // composedPath: "Yeniden dene" düğmesi tıklanınca silinir, closest() onu kartta bulamazdı
+    const kartta = olay.composedPath().includes(bul("#anlam-karti"));
+    if (!kartta && !olay.target.closest(".sozluk-kelime")) anlamKartiniKapat(false);
+  });
+  window.addEventListener("resize", kartiYerlestir);
+}
+
+/* ===========================================================================
+   19. MASAL SONU — kelime bulutu, ayırt eden kelimeler, benzer masal
+   =========================================================================== */
+function masalSonunuCiz(masal) {
+  const veri = ANALIZ.masallar[masal.id];
+
+  // Bulut alfabetik dizilir; kelimenin büyüklüğü ne kadar sık geçtiğini gösterir
+  const bulut = bul("#bulut");
+  bulut.textContent = "";
+  const enCok = veri.bulut[0][1];
+  const enAz = veri.bulut[veri.bulut.length - 1][1];
+  veri.bulut.slice().sort((a, b) => a[0].localeCompare(b[0], "tr")).forEach(([kelime, sayi]) => {
+    const satir = yeni("li", kelime);
+    const oran = enCok === enAz ? 0 : (Math.sqrt(sayi) - Math.sqrt(enAz)) / (Math.sqrt(enCok) - Math.sqrt(enAz));
+    satir.style.setProperty("--oran", oran.toFixed(3));
+    satir.title = sayi + " kez geçiyor";
+    const okunan = yeni("span", ", " + sayi + " kez");
+    okunan.className = "gizli-metin";
+    satir.appendChild(okunan);
+    bulut.appendChild(satir);
+  });
+
+  bul("#ayirt-eden").textContent =
+    "Bu masalı ötekilerden ayıran kelimeler: " + veri.anahtarKelimeler.join(", ") + ".";
+  bul("#benzer-ad").textContent = MASALLAR.find(m => m.id === veri.benzer.id).baslik;
+}
+
+function masalSonunuBagla() {
+  bul("#benzer-dugme").addEventListener("click", () => {
+    const benzer = ANALIZ.masallar[MASALLAR[durum.acikIndeks].id].benzer.id;
+    masalAc(MASALLAR.findIndex(m => m.id === benzer), "baslik");
+  });
+}
+
+/* ===========================================================================
+   20. MOTİF HARİTASI — her satır bir masal, her sütun bir motif
+   =========================================================================== */
+function dokuyuCiz() {
+  const tablo = bul("#doku-tablo");
+  const enYuksek = Math.max(...MASALLAR.flatMap(m => Object.values(ANALIZ.masallar[m.id].motifler)));
+
+  const baslik = tablo.createTHead().insertRow();
+  baslik.appendChild(yeni("td"));
+  ANALIZ.motifler.forEach(motif => {
+    const hucre = yeni("th");
+    hucre.scope = "col";
+    hucre.appendChild(yeni("span", motif));
+    baslik.appendChild(hucre);
+  });
+
+  const govde = tablo.createTBody();
+  MASALLAR.forEach((masal, indeks) => {
+    const veri = ANALIZ.masallar[masal.id];
+    const satir = govde.insertRow();
+
+    const ad = yeni("th");
+    ad.scope = "row";
+    const dugme = yeni("button", veri.kisaAd);
+    dugme.type = "button";
+    dugme.setAttribute("aria-label", masal.baslik + " masalını aç");
+    dugme.addEventListener("click", () => masalAc(indeks, "baslik"));
+    ad.appendChild(dugme);
+    satir.appendChild(ad);
+
+    ANALIZ.motifler.forEach(motif => {
+      const oran = veri.motifler[motif];
+      const hucre = satir.insertCell();
+      // Baklavanın ALANI oranla büyüsün diye kenarı karekökle hesaplanır
+      const baklava = yeni("span");
+      baklava.className = oran > 0 ? "baklava" : "baklava bos";
+      baklava.style.setProperty("--boy", Math.sqrt(oran / enYuksek).toFixed(3));
+      hucre.appendChild(baklava);
+      const sayi = yeni("span", oran === 0 ? "0" : oran < 1 ? "<1" : String(Math.round(oran)));
+      sayi.className = oran === 0 ? "gizli-metin" : "baklava-sayi";
+      hucre.appendChild(sayi);
+    });
+  });
+}
+
+/* ===========================================================================
+   21. BAŞLAT
    =========================================================================== */
 function baslat() {
   ayarlariYukle();
@@ -1117,7 +1395,10 @@ function baslat() {
   gezinmeyiBagla();
   menuyuBagla();
   basaDonBagla();
+  sozluguBagla();
+  masalSonunuBagla();
 
+  dokuyuCiz();
   etiketleriCiz();
   rayiCiz();
   masalAc(durum.acikIndeks, false);

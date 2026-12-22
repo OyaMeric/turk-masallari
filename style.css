@@ -582,6 +582,146 @@ a {
   margin-bottom: 4px;
 }
 
+/* --- Sözlük kelimesi: metnin parçası gibi durur, altı noktalıdır --- */
+.sozluk-kelime {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted 2px var(--renk-vurgu);
+  text-underline-offset: 4px;
+}
+.sozluk-kelime:hover,
+.sozluk-kelime.acik { background: var(--renk-secim); }
+
+/* --- Anlam kartı: motif alanlarıyla aynı çini mavisi --- */
+.anlam-karti {
+  position: absolute;
+  z-index: 30;
+  width: min(360px, calc(100vw - 32px));
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: var(--bosluk-3);
+  background: var(--renk-saha);
+  color: var(--renk-saha-yazi);
+  font-size: var(--tip-orta);
+  line-height: 1.5;
+}
+.anlam-karti h3 { font-size: var(--tip-ara); margin-bottom: var(--bosluk-1); }
+.anlam-karti h3:focus { outline: none; }   /* odak yalnızca ekran okuyucu için taşınır */
+.anlam-karti p { margin: 0; }
+.anlam-karti :focus-visible { outline-color: var(--renk-saha-yazi); }
+.anlam-kapat {
+  float: right;
+  margin: -6px -6px 0 var(--bosluk-2);
+  padding: 6px;
+}
+.anlam-kapat, .anlam-tekrar {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  font-size: var(--tip-kucuk);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.anlam-tekrar { padding: 6px 0; }
+.anlam-tdk { margin-top: var(--bosluk-2); font-size: var(--tip-kucuk); }
+.anlam-tdk .anlam-metin { font-size: var(--tip-orta); }
+.anlam-tdk details { margin-top: var(--bosluk-1); }
+.anlam-tdk summary { cursor: pointer; }
+.anlam-tdk ul { margin: var(--bosluk-1) 0 0; padding-left: 1.2em; }
+
+/* --- Masal sonu: kelime bulutu ve benzer masal --- */
+.masal-sonu { margin-top: var(--bosluk-5); }
+.masal-sonu h3 { font-size: var(--tip-ara); margin-bottom: var(--bosluk-2); }
+.bulut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--bosluk-2);
+  list-style: none;
+  margin: 0 0 var(--bosluk-3);
+  padding: 0;
+}
+/* --oran 0 ile 1 arasında; JS kelimenin sıklığından hesaplar */
+.bulut li {
+  font-size: calc(var(--tip-orta) + (var(--tip-baslik) - var(--tip-orta)) * var(--oran));
+  line-height: 1.25;
+}
+.ayirt-eden { font-size: var(--tip-orta); line-height: 1.5; color: var(--renk-soluk); }
+.benzer {
+  display: block;
+  width: 100%;
+  padding: var(--bosluk-2);
+  text-align: left;
+  background: var(--renk-zemin);
+  color: var(--renk-metin);
+  border: 0;
+  border-radius: var(--kose);
+  font-size: var(--tip-orta);
+  line-height: 1.35;
+  cursor: pointer;
+  transition: background var(--gecis);
+}
+.benzer:hover { background: var(--renk-secim); }
+.benzer .yon { display: block; font-size: var(--tip-kucuk); color: var(--renk-soluk); margin-bottom: 4px; }
+
+/* ===========================================================================
+   7b. MASALLARIN DOKUSU — çini zemin üstünde kilim gibi dokunan motif haritası
+   =========================================================================== */
+.doku {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--bosluk-6);
+  align-items: start;
+  padding: var(--bosluk-6) var(--kenar);
+  background: var(--renk-saha);
+  color: var(--renk-saha-yazi);
+}
+.doku :focus-visible { outline-color: var(--renk-saha-yazi); }
+.doku h2 { font-size: var(--tip-baslik); margin-bottom: var(--bosluk-3); }
+.doku-anlatim p { font-size: var(--tip-orta); line-height: 1.6; max-width: 48ch; }
+.doku-tablo {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--tip-kucuk);
+  line-height: 1.2;
+}
+.doku-tablo th { font-weight: 400; }
+.doku-tablo thead td { width: 24%; }
+.doku-tablo thead th { padding-bottom: var(--bosluk-1); }
+.doku-tablo tbody th { text-align: left; }
+.doku-tablo tbody button {
+  padding: 6px 6px 6px 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: var(--tip-orta);
+  line-height: 1.2;
+  cursor: pointer;
+}
+.doku-tablo tbody button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.doku-tablo tbody tr:hover { background: var(--renk-saha-ust); }
+.doku-tablo tbody td { height: 64px; padding: 2px 0; text-align: center; vertical-align: middle; }
+.baklava {
+  --en: 40px;
+  display: block;
+  width: calc(var(--en) * var(--boy));
+  height: calc(var(--en) * var(--boy));
+  margin: 0 auto;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.baklava.bos { width: 6px; height: 6px; opacity: 0.35; }
+.baklava-sayi { display: block; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
 /* ===========================================================================
    8. DERLEME NOTU — ortada duran bir mektup
    =========================================================================== */
@@ -689,9 +829,28 @@ a {
   .ust-gezinme { display: none; }
 
   .gezinme { grid-template-columns: 1fr; }
+  .doku { grid-template-columns: minmax(0, 1fr); gap: var(--bosluk-4); }
   .alt { grid-template-columns: 1fr; gap: var(--bosluk-1); }
   .alt nav { justify-self: start; flex-wrap: wrap; }
   .alt .sag { justify-self: start; }
+}
+
+/* Telefonda anlam kartı kelimenin yanına sığmaz; ekranın altına oturur */
+@media (max-width: 600px) {
+  .anlam-karti {
+    position: fixed;
+    left: 0 !important;             /* JS'in masaüstü için yazdığı konumu geçersiz kılar */
+    top: auto !important;
+    bottom: 0;
+    width: 100%;
+    max-height: 50vh;
+  }
+  /* Motif adları dikey yazılır ki sekiz sütun yan yana sığsın */
+  .doku-tablo thead td { width: 31%; }
+  .doku-tablo thead th span { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .doku-tablo tbody button { font-size: var(--tip-kucuk); }
+  .doku-tablo tbody td { height: 48px; }
+  .baklava { --en: 26px; }
 }
 
 @media (max-width: 420px) {
